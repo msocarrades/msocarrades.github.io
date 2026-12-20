@@ -206,6 +206,8 @@ body:before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
 /* header: big MARS, small date */
 .wm{font:700 34px/1 var(--ls);letter-spacing:.18em;color:var(--or)}
 .hdd{font:600 13px/1 var(--ls);letter-spacing:.14em;color:var(--mute);margin-top:10px}
+.wm{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 5px rgba(255,56,0,.85)) drop-shadow(0 0 12px rgba(255,56,0,.45))}
 </style>
 </head>
 <body>
@@ -545,7 +547,7 @@ function hstreak(id){var H=HAB[id];return streak(function(d){return H.ok(d)})}
 function hcard(id,hot){var H=HAB[id],st=hstreak(id),vals=lastN(7,function(d){return H.v(d)}),done=H.ok(day(today()));
   return'<button class="gc'+(hot?' hot':'')+(done?' done':'')+'" data-a="tab" data-v="'+id+'"><span class="gi">'+ic(H.ic)+'</span><span class="gt"><b>'+H.t+'</b><small>'+(done?'Hecho hoy':typeof H.sub==='function'?H.sub():H.sub)+'</small></span><span class="gn"><b>'+st+'</b><small>'+ic('flame')+'racha</small></span><span class="gb">'+(id==='red'?bars(vals,30,function(v){return v<=30}):bars(vals,H.goal))+'</span></button>'}
 function vHome(){var k=today(),nb=nowBlock(),hot=nb&&nb.now?nb.b.k:'',d=new Date();
-  var h='<div class="hd"><div class="wm">MARS</div><div class="hdd">'+(DIA[parse(k).getDay()]+' '+parse(k).getDate()+' '+MES[parse(k).getMonth()].slice(0,3)).toUpperCase()+'</div></div>';
+  var h='<div class="hd"><div class="wm"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="#ff3800" stroke-width="1.5"/><circle cx="12" cy="12" r="2.3" fill="#fff3ea"/></svg>MARS</div><div class="hdd">'+(DIA[parse(k).getDay()]+' '+parse(k).getDate()+' '+MES[parse(k).getMonth()].slice(0,3)).toUpperCase()+'</div></div>';
   if(nb)h+='<p class="nowl">'+(nb.now?'Ahora':'A las '+nb.b.a)+' · <b>'+esc(nb.b.t)+'</b></p>';
   h+='<a class="gc mars" href="'+MARS_URL+'" target="_blank" rel="noopener"><span class="gi">'+ic('msg')+'</span><span class="gt"><b>MARS</b><small>Hablar con su asistente</small></span><span class="go">'+ic('right')+'</span></a>';
   h+='<div class="gg">'+['med','bib','jr','red'].map(function(id){return hcard(id,hot===id)}).join('')+'</div>';
