@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>MARS · Pausa</title>
+<style>
+:root{--or:#ff6a1a;--ls:'Helvetica Neue',Helvetica,-apple-system,BlinkMacSystemFont,Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:#fff;font:400 17px/1.4 var(--ls);-webkit-font-smoothing:antialiased;overflow:hidden}
+body:before{content:"";position:fixed;inset:-20%;background:radial-gradient(40% 30% at 50% 45%,rgba(255,106,26,.18),transparent 70%);animation:gl 8s ease-in-out infinite}
+@keyframes gl{50%{opacity:.45}}
+main{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:24px;text-align:center}
+.wm{font:700 14px var(--ls);letter-spacing:.42em;color:var(--or)}
+h1{font:700 34px/1.1 var(--ls);letter-spacing:-.025em;margin:0;transition:opacity .6s}
+.bar{position:relative;width:86px;height:min(46vh,340px);border-radius:43px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.fill{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(0deg,#ff6a1a,#ffb27a);border-radius:43px;box-shadow:0 0 30px rgba(255,106,26,.6)}
+p{margin:0;color:rgba(255,255,255,.6);max-width:300px;transition:opacity .6s}
+.q{opacity:0}
+.end h1,.end .bar{opacity:.0}
+</style>
+</head>
+<body>
+<main id="m">
+<div class="wm">MARS</div>
+<h1 id="t">Inhale</h1>
+<div class="bar" aria-hidden="true"><div class="fill" id="f"></div></div>
+<p id="p">Un momento Señor. Respire hondo antes de entrar.</p>
+</main>
+<script>
+(function(){var f=document.getElementById('f'),t=document.getElementById('t'),p=document.getElementById('p'),IN=4500,OUT=5500,CYC=2,n=0;
+function step(){if(n>=CYC){t.textContent='¿Por qué entra?';p.textContent='Pulse OK arriba y elija: algo concreto o solo impulso.';f.style.transition='height .8s ease';f.style.height='0';return}
+  t.textContent='Inhale';f.style.transition='height '+IN+'ms ease-in-out';f.style.height='100%';
+  setTimeout(function(){t.textContent='Exhale';f.style.transition='height '+OUT+'ms ease-in-out';f.style.height='0';setTimeout(function(){n++;step()},OUT)},IN)}
+setTimeout(step,400)})();
+</script>
+</body>
+</html>
