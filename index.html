@@ -157,6 +157,29 @@ summary{color:var(--or2)}
 #toast{background:#0d0603;color:#fbefe6;border:1px solid var(--or);box-shadow:0 0 24px rgba(255,106,26,.35)}
 p.t{font:300 17px/1.55 var(--ls)}
 .lnk{color:var(--or2)}
+/* ---------- home: four orbs ---------- */
+.tab{display:none}
+.wrap{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+.back{background:none;border:0;padding:6px 0;color:var(--or);font:400 13px var(--ls);letter-spacing:.22em;text-transform:uppercase;display:inline-flex;align-items:center;gap:4px}
+.back svg.i{width:18px;height:18px}
+.home{text-align:center}
+.clock{font:200 72px/1 var(--ls);letter-spacing:.06em;margin:34px 0 6px;color:#fff3ea;text-shadow:0 0 26px rgba(255,106,26,.45)}
+.home .sub{text-align:center}
+.now{margin:16px auto 0;font:300 15px var(--ls);color:var(--lm);letter-spacing:.04em}
+.now b{display:block;font:400 18px var(--ls);color:var(--or);letter-spacing:.06em;margin-top:2px;text-shadow:0 0 12px rgba(255,106,26,.5)}
+.orbs{display:grid;grid-template-columns:1fr 1fr;gap:20px 22px;margin:34px auto 8px;max-width:400px}
+.orb{position:relative;width:100%;aspect-ratio:1/1;border-radius:50%;border:1px solid rgba(255,106,26,.45);background:radial-gradient(circle at 50% 42%,rgba(255,106,26,.13),rgba(255,106,26,0) 68%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:var(--lf);text-decoration:none;font:400 12px var(--ls);letter-spacing:.26em;text-transform:uppercase;padding:0;box-shadow:inset 0 0 30px rgba(255,106,26,.07),0 0 16px rgba(255,106,26,.08);transition:transform .15s}
+.orb:active{transform:scale(.96)}
+.orb svg.i{width:32px;height:32px;color:var(--or);stroke-width:1.3}
+.orb small{font:300 11px var(--mono);letter-spacing:.02em;text-transform:none;color:var(--lm)}
+.orb.hot{border-color:var(--or);background:radial-gradient(circle,rgba(255,106,26,.34),rgba(255,106,26,.04) 70%);animation:orbp 2.6s ease-in-out infinite}
+.orb.hot small{color:var(--or2)}
+@keyframes orbp{0%,100%{box-shadow:inset 0 0 30px rgba(255,106,26,.15),0 0 14px rgba(255,106,26,.25)}50%{box-shadow:inset 0 0 44px rgba(255,106,26,.3),0 0 40px rgba(255,106,26,.6)}}
+@media(prefers-reduced-motion:reduce){.orb.hot{animation:none}}
+.orb.done:after{content:"";position:absolute;top:13%;right:15%;width:9px;height:9px;background:var(--or);transform:rotate(45deg);box-shadow:0 0 8px var(--or)}
+.home .q{text-align:left;margin-top:30px}
+.hl{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:22px}
+.hl .b{min-width:220px}
 </style>
 </head>
 <body>
@@ -235,8 +258,7 @@ function dayPct(k){var B=blocks(k).filter(function(b){return b.k});return B.leng
 function yearES(){var n=new Date(),j=new Date(2027,0,1);if(n<j)return'Faltan '+Math.ceil((j-n)/864e5)+' días para 2027';if(n.getFullYear()===2027)return'Día '+(Math.floor((n-j)/864e5)+1)+' de 365';return'2027 completado'}
 function streak(fn){var k=today(),n=0;if(!fn(day(k)))k=addD(k,-1);while(fn(day(k))&&n<1000){n++;k=addD(k,-1)}return n}
 /* ---------- state ---------- */
-var S={tab:'hoy',sel:today(),bk:0,ch:0,bib:{},bibErr:{},mm:20};
-try{var t0=sessionStorage.getItem('ce27tab');if(t0)S.tab=t0}catch(e){}
+var S={tab:'home',sel:today(),bk:0,ch:0,bib:{},bibErr:{},mm:20};
 /* ---------- views ---------- */
 function row(k,b,nx){var o=on(k,b);return'<div class="r'+(o?' on':'')+(b.tr?' tr':'')+(nx?' nx':'')+'"><span class="tm">'+(b.a||'—')+'</span><span class="tt"><b>'+esc(b.t)+(nx?'<em>AHORA</em>':'')+'</b>'+(b.s?'<small>'+esc(b.s)+'</small>':'')+'</span><button class="ck" data-a="ce" data-k="'+k+'" data-id="'+b.id+'" aria-pressed="'+o+'" aria-label="Hecho: '+esc(b.t)+'">'+(o?ic('check'):'')+'</button></div>'}
 function vHoy(){var k=S.sel,d=day(k),tk=today(),isT=k===tk,B=blocks(k),q=quote(k),hm=hhmm(new Date()),pct=dayPct(k);
@@ -311,9 +333,23 @@ function vMars(){var h='<h1>MARS</h1><p class="sub">Hable con MARS desde la app 
   h+='<h2>Objetivos 2027</h2>'+GOALS.map(function(g){return'<div class="sc"><span>'+esc(g)+'</span><span></span></div>'}).join('');
   h+='<h2>Copia de seguridad</h2><p class="sub">Sus datos se guardan solo en este iPhone.</p><div class="row"><button class="b" data-a="exp">Copiar mis datos</button><button class="b" data-a="imp">Restaurar copia</button></div><textarea id="impt" placeholder="Pegue aquí una copia para restaurarla" style="margin-top:10px;min-height:70px;font-size:14px"></textarea>';
   return h}
-var TABS=[['hoy','sun','Hoy'],['bib','book','Biblia'],['med','circle','Meditar'],['jr','pen','Diario'],['mars','msg','MARS']];
-function render(){var V={hoy:vHoy,bib:vBib,med:vMed,jr:vJr,mars:vMars};$('#app').innerHTML='<div class="top"><span class="brand">MARS</span><span class="st">Creative Elite 2027</span></div>'+(V[S.tab]||vHoy)();
-  $('#tab').innerHTML=TABS.map(function(t){return'<button data-a="tab" data-v="'+t[0]+'"'+(S.tab===t[0]?' aria-current="page"':'')+'>'+ic(t[1])+t[2]+'</button>'}).join('')}
+/* what is due now: the current or next timed block of today */
+function nowBlock(){var k=today(),hm=hhmm(new Date()),tim=blocks(k).filter(function(b){return b.a}).sort(function(a,b){return a.a<b.a?-1:a.a>b.a?1:0}),i;
+  for(i=0;i<tim.length;i++){var end=tim[i+1]?tim[i+1].a:'23:59';if(tim[i].a<=hm&&hm<end&&!on(k,tim[i]))return{b:tim[i],now:true}}
+  var n=tim.filter(function(b){return b.a>hm&&!on(k,b)})[0];return n?{b:n,now:false}:null}
+function vHome(){var k=today(),d=day(k),n=new Date(),nb=nowBlock(),hot=nb&&nb.now?nb.b.k:'',q=quote(k),p=DB.bibp,pct=dayPct(k);
+  var bibD=!!(d.ce||{}).bib,medD=num(d.med)>=20,jrD=auto('jr',d,k);
+  function orb(id,icn,label,sub,done){return'<button class="orb'+(hot===id?' hot':'')+(done?' done':'')+'" data-a="tab" data-v="'+id+'">'+ic(icn)+label+'<small>'+sub+'</small></button>'}
+  var h='<div class="home"><div class="clock">'+hhmm(n)+'</div><p class="sub">'+cap1(dateES(k))+' · '+yearES()+'</p>';
+  if(nb)h+='<p class="now">'+(nb.now?'Ahora toca':'A las '+nb.b.a)+'<b>'+esc(nb.b.t)+'</b></p>';else h+='<p class="now">Día completado<b>Descanse Señor</b></p>';
+  h+='<div class="orbs"><a class="orb" href="'+MARS_URL+'" target="_blank" rel="noopener">'+ic('msg')+'MARS<small>Hablar</small></a>';
+  h+=orb('med','circle','Meditar',num(d.med)+' / 20 min',medD)+orb('bib','book','Biblia',bibD?'Leída hoy':BIBX[p.b-1][0]+' '+p.c,bibD)+orb('jr','pen','Diario',jrD?'Escrito hoy':'Pendiente',jrD)+'</div>';
+  h+='<div class="hl"><button class="b f" data-a="tab" data-v="hoy">'+ic('sun')+'Plan del día · '+pct+'%</button><button class="lnk" data-a="tab" data-v="mars">Resumen, objetivos y copia de seguridad</button></div>';
+  h+='<div class="q">'+esc(q[0])+'<small>'+esc(q[1])+'</small></div></div>';
+  return h}
+function render(){var V={home:vHome,hoy:vHoy,bib:vBib,med:vMed,jr:vJr,mars:vMars};
+  var top=S.tab==='home'?'<div class="top"><span class="brand">MARS</span><span class="st">Creative Elite 2027</span></div>':'<div class="top"><button class="back" data-a="tab" data-v="home">'+ic('left')+'Inicio</button><span class="brand">MARS</span></div>';
+  $('#app').innerHTML=top+(V[S.tab]||vHome)()}
 function soft(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#app').contains(a))return;render()}
 var TT=0;function toast(t){var el=$('#toast');el.textContent=t;el.classList.add('in');clearTimeout(TT);TT=setTimeout(function(){el.classList.remove('in')},8000)}
 $('#toast').addEventListener('click',function(){this.classList.remove('in')});
@@ -349,6 +385,7 @@ function tick(){if(document.hidden)return;var k=today(),m=new Date().getHours()*
 setInterval(tick,30000);setTimeout(tick,2000);
 var lastDay=today();document.addEventListener('visibilitychange',function(){if(!document.hidden){if(today()!==lastDay){lastDay=today();S.sel=today()}soft()}});
 setInterval(function(){if(today()!==lastDay){lastDay=today();S.sel=today();soft()}},60000);
+setInterval(function(){if(S.tab==='home'&&!document.hidden)soft()},20000);
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 render();
 })();
