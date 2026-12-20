@@ -6,18 +6,16 @@
 <title>MARS</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="MARS">
-<meta name="theme-color" content="#f4f2ed" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,200;0,300;0,400;0,500;1,200;1,300&family=JetBrains+Mono:wght@300;400&display=swap">
 <style>
-:root{--lb:#f4f2ed;--lf:#121212;--lm:#706d67;--ll:#dcd8cf;--lc:#fbfaf7;--li:#f4f2ed;--ls:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;--lsf:'EB Garamond',Georgia,serif;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--lb:#0a0a0a;--lf:#f1efe9;--lm:#8f8c86;--ll:#2b2a28;--lc:#141414;--li:#0a0a0a;color-scheme:dark}}
+:root{--lb:#000;--lf:#fbefe6;--lm:#9c8678;--ll:rgba(255,106,26,.18);--lc:#0d0603;--li:#000;--or:#ff6a1a;--or2:#ffa04d;--ls:'Exo 2',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;--lsf:'Exo 2',-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;color-scheme:dark}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--lb);color:var(--lf)}
 body{font:400 16px/1.5 var(--ls);-webkit-text-size-adjust:100%}
@@ -100,6 +98,65 @@ ol{padding-left:20px;margin:10px 0 0;font-size:14px;line-height:1.55}
 #toast.in{transform:none}
 .big{display:flex;width:100%;min-height:56px;font-size:16px;margin-top:10px}
 p.t{font:400 19px/1.45 var(--lsf);margin:14px 0 0}
+/* ---------- MARS: black, orange details, Exo 2 + JetBrains Mono ---------- */
+body{font-weight:300}
+.top{border-bottom:1px solid rgba(255,106,26,.45)}
+.brand{font:300 14px/1 var(--ls);letter-spacing:.46em;color:var(--lf)}
+.top .st{color:var(--or);letter-spacing:.3em}
+h1{font:200 40px/1.05 var(--ls);letter-spacing:.04em;text-transform:uppercase;text-shadow:0 0 22px rgba(255,106,26,.25)}
+h2{font:400 11px/1.2 var(--ls);letter-spacing:.24em;color:#ffc078}
+h2 em{font:400 12px var(--mono);letter-spacing:0;color:var(--or2)}
+.sub{font-weight:300}
+.q{font:italic 200 20px/1.4 var(--ls);border-color:var(--ll)}
+.q small{font:400 11px var(--ls);color:var(--or);letter-spacing:.22em}
+.pr{height:2px;background:rgba(255,106,26,.12)}.pr i{background:linear-gradient(90deg,#c84300,#ffa04d);box-shadow:0 0 8px rgba(255,106,26,.6)}
+.tm{font:300 13px var(--mono);color:var(--or2)}
+.tt b{font-weight:400}
+.tt em{font:400 10px var(--mono);letter-spacing:.1em;border-color:var(--or);color:var(--or)}
+.r.nx .tm{color:var(--or);font-weight:400;text-shadow:0 0 10px rgba(255,106,26,.6)}
+.r.nx .tt b{color:#fff}
+.ck{border:1.5px solid rgba(255,106,26,.55);color:#140600}
+.ck[aria-pressed=true]{background:var(--or);border-color:var(--or);box-shadow:0 0 12px rgba(255,106,26,.55)}
+.r.tr .ck{border-color:rgba(255,106,26,.28)}
+.r.on .tt b{color:#7d6557}
+.m b{font:200 34px/1.1 var(--ls)}
+.m b small{font:300 12px var(--mono)}
+.m>span{font:400 11px var(--ls);color:#ffc078}
+.b{border:1px solid rgba(255,106,26,.45);background:rgba(255,106,26,.06);color:var(--lf);font:400 14px var(--ls);letter-spacing:.04em}
+.b.f{background:linear-gradient(180deg,#ff8a3d,#d94800);border-color:transparent;color:#140600;font-weight:500}
+.b svg.i,.ib svg.i{color:inherit}
+.ib{border:1px solid rgba(255,106,26,.45);background:rgba(255,106,26,.06);color:var(--or)}
+input,textarea,select{background:#0d0603;border:1px solid rgba(255,106,26,.25);font-weight:300}
+input:focus,textarea:focus,select:focus{border-color:var(--or);box-shadow:0 0 0 1px var(--or),0 0 14px rgba(255,106,26,.25)}
+input::placeholder,textarea::placeholder{color:#7a6152}
+textarea{font:300 17px/1.55 var(--ls)}
+select{background-image:linear-gradient(45deg,transparent 50%,#ff6a1a 50%),linear-gradient(135deg,#ff6a1a 50%,transparent 50%)}
+label{font:400 11px var(--ls);color:#ffc078}
+.sc{font-weight:300}
+.dots i{border-color:rgba(255,106,26,.45);transform:rotate(45deg);border-radius:2px;width:9px;height:9px}
+.dots i.on{background:var(--or);border-color:var(--or);box-shadow:0 0 6px rgba(255,106,26,.6)}
+.grp{font:400 11px var(--ls);color:var(--or)}
+.tab{background:rgba(0,0,0,.94);border-top:1px solid rgba(255,106,26,.45);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.tab button{font:400 10px var(--ls);letter-spacing:.14em;color:#7d6557}
+.tab button[aria-current=page]{color:var(--or);text-shadow:0 0 10px rgba(255,106,26,.6)}
+.tab button[aria-current=page] svg.i{filter:drop-shadow(0 0 6px rgba(255,106,26,.7))}
+.chips .b[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#140600}
+.med{color:var(--or)}
+.med svg circle#medr{filter:drop-shadow(0 0 6px rgba(255,106,26,.6))}
+.mt b{font:200 56px/1 var(--ls);color:#fff3ea;letter-spacing:.04em}
+.mt small{font:400 11px var(--ls);color:var(--or2)}
+.med .br{border:0;background:radial-gradient(circle,rgba(255,106,26,.22),rgba(255,106,26,0) 70%)}
+.bib{font:300 19px/1.75 var(--ls)}
+.bib sup{font:400 10px var(--mono);color:var(--or)}
+.wk div{font:400 11px var(--mono)}
+.wk i{border-color:rgba(255,106,26,.25)}.wk i u{background:linear-gradient(0deg,#c84300,#ffa04d)}
+summary{color:var(--or2)}
+.ent small{font:400 11px var(--mono);color:var(--or)}
+.st{font:400 10px var(--ls)}
+#saved{color:var(--or)}
+#toast{background:#0d0603;color:#fbefe6;border:1px solid var(--or);box-shadow:0 0 24px rgba(255,106,26,.35)}
+p.t{font:300 17px/1.55 var(--ls)}
+.lnk{color:var(--or2)}
 </style>
 </head>
 <body>
