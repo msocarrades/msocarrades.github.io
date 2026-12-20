@@ -386,7 +386,7 @@ setInterval(tick,30000);setTimeout(tick,2000);
 var lastDay=today();document.addEventListener('visibilitychange',function(){if(!document.hidden){if(today()!==lastDay){lastDay=today();S.sel=today()}soft()}});
 setInterval(function(){if(today()!==lastDay){lastDay=today();S.sel=today();soft()}},60000);
 setInterval(function(){if(S.tab==='home'&&!document.hidden)soft()},20000);
-if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
+if('serviceWorker' in navigator){var swR=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(swR)return;swR=true;location.reload()});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update()})}).catch(function(){})})}
 render();
 })();
 </script>
