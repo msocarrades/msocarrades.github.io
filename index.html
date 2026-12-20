@@ -297,7 +297,7 @@ function vMars(){var h='<h1>MARS</h1><p class="sub">Hable con MARS desde la app 
   h+='<p class="sub" style="margin-top:8px">Comparte sus pasos, redes, agua, meditación y lo que ha marcado hoy. Péguelo en la conversación con MARS y quedará en su planner.</p>';
   h+='<h2>Avisos</h2><p class="t">MARS le escribe cada día a las 07:04 y a las 22:33 a través de la app de Claude. Con esta app abierta, además le avisa cinco minutos antes de cada bloque.</p>';
   h+='<h2>Objetivos 2027</h2>'+GOALS.map(function(g){return'<div class="sc"><span>'+esc(g)+'</span><span></span></div>'}).join('');
-  h+='<h2>Copia de seguridad</h2><p class="sub">Sus datos se guardan solo en este iPhone.</p><div class="row"><button class="b" data-a="exp">Copiar mis datos</button><button class="b" data-a="imp">Restaurar copia</button></div><textarea id="impt" placeholder="Pegue aquí una copia para restaurarla" style="margin-top:10px;min-height:70px;font-size:14px"></textarea>';
+  h+=syncBox();h+='<h2>Copia de seguridad</h2><p class="sub">Sus datos se guardan solo en este iPhone.</p><div class="row"><button class="b" data-a="exp">Copiar mis datos</button><button class="b" data-a="imp">Restaurar copia</button></div><textarea id="impt" placeholder="Pegue aquí una copia para restaurarla" style="margin-top:10px;min-height:70px;font-size:14px"></textarea>';
   return h}
 /* what is due now: the current or next timed block of today */
 function nowBlock(){var k=today(),hm=hhmm(new Date()),tim=blocks(k).filter(function(b){return b.a}).sort(function(a,b){return a.a<b.a?-1:a.a>b.a?1:0}),i;
@@ -439,6 +439,35 @@ var lastDay=today();document.addEventListener('visibilitychange',function(){if(!
 setInterval(function(){if(today()!==lastDay){lastDay=today();S.sel=today();soft()}},60000);
 setInterval(function(){if(S.tab==='home'&&!document.hidden)soft()},20000);
 if('serviceWorker' in navigator){var swR=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(swR)return;swR=true;location.reload()});window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(function(r){r.update();document.addEventListener('visibilitychange',function(){if(!document.hidden)r.update()})}).catch(function(){})})}
+/* ---------- sync to private GitHub repo (read nightly by MARS into the Mac planner) ---------- */
+var SYNC_URL='https://api.github.com/repos/msocarrades/mars-data/contents/data.json';
+var SY={tok:'',busy:false,t:0,last:0,err:'',dirty:false};
+try{SY.tok=localStorage.getItem('ce27tok')||'';SY.last=+(localStorage.getItem('ce27synced')||0)}catch(e){}
+function b64(s){return btoa(unescape(encodeURIComponent(s)))}
+function syncPush(manual){if(!SY.tok||SY.busy)return;SY.busy=true;SY.dirty=false;
+  var H={'Authorization':'Bearer '+SY.tok,'Accept':'application/vnd.github+json'};
+  var body=JSON.stringify({v:1,updated:new Date().toISOString(),device:'iphone',days:DB.days,exps:DB.exps,bibp:DB.bibp});
+  fetch(SYNC_URL+'?ref=main',{headers:H,cache:'no-store'}).then(function(r){if(r.status===404)return null;if(r.status===401||r.status===403)throw new Error('llave');if(!r.ok)throw new Error('get '+r.status);return r.json()})
+  .then(function(cur){var p={message:'MARS iPhone sync',content:b64(body),branch:'main'};if(cur&&cur.sha)p.sha=cur.sha;
+    return fetch(SYNC_URL,{method:'PUT',headers:H,body:JSON.stringify(p)})})
+  .then(function(r){if(r.status===401||r.status===403)throw new Error('llave');if(!r.ok)throw new Error('put '+r.status);SY.last=Date.now();SY.err='';try{localStorage.setItem('ce27synced',String(SY.last))}catch(x){}if(manual)toast('Sincronizado Señor. MARS lo volcará en su planner esta noche.')})
+  .catch(function(e){SY.err=e&&e.message==='llave'?'La llave no es válida o no tiene permiso de escritura en mars-data.':'Sin conexión. Lo reintentaré.';SY.dirty=true;if(manual)toast(SY.err)})
+  .then(function(){SY.busy=false;if(S.tab==='mars')soft();if(SY.dirty&&!SY.err.indexOf('Sin')){clearTimeout(SY.t);SY.t=setTimeout(syncPush,60000)}})}
+function syncSoon(){if(!SY.tok)return;SY.dirty=true;clearTimeout(SY.t);SY.t=setTimeout(syncPush,4000)}
+var _persist=persist;persist=function(){_persist();syncSoon()};
+document.addEventListener('visibilitychange',function(){if(document.hidden&&SY.dirty)syncPush();else if(!document.hidden&&SY.tok&&Date.now()-SY.last>6*36e5)syncPush()});
+function syncBox(){var h='<h2>Sincronización con el Mac</h2>';
+  if(!SY.tok)return h+'<p class="t">Pegue aquí la llave de GitHub (empieza por «github_pat_»). Se guarda solo en este iPhone.</p><input id="tok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" style="margin-top:10px"><button class="ci" data-a="tok">Guardar llave y sincronizar</button>';
+  var w=SY.last?new Date(SY.last):null;
+  h+='<div class="xl"><div class="kv"><span>Estado</span><b>'+(SY.busy?'Sincronizando…':SY.err?'Error':'Activa')+'</b></div><div class="kv"><span>Última subida</span><b>'+(w?(w.toDateString()===new Date().toDateString()?'Hoy ':dateES(key(w))+' ')+hhmm(w):'Nunca')+'</b></div></div>';
+  if(SY.err)h+='<p class="sub" style="margin:8px 4px 0;color:#ff453a">'+esc(SY.err)+'</p>';
+  h+='<p class="sub" style="margin:8px 4px 0">Cada cambio se sube solo. MARS lo vuelca en su planner del Mac cada noche, o al momento si le dice «sincroniza».</p>';
+  return h+'<button class="ci" data-a="sync">Sincronizar ahora</button><button class="b big danger" data-a="untok">Quitar llave</button>'}
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
+  if(a==='tok'){var v=($('#tok')||{}).value||'';v=v.trim();if(!/^(github_pat_|ghp_)\w+/.test(v)){toast('Esa no parece una llave de GitHub Señor.');return}SY.tok=v;try{localStorage.setItem('ce27tok',v)}catch(x){}SY.err='';render();syncPush(true)}
+  else if(a==='sync'){syncPush(true);render()}
+  else if(a==='untok'){if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.textContent='Pulse otra vez para quitarla';return}SY.tok='';try{localStorage.removeItem('ce27tok')}catch(x){}render()}});
+if(SY.tok)setTimeout(syncPush,3000);
 render();
 })();
 </script>
