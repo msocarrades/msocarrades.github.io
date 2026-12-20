@@ -191,6 +191,18 @@ body:before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
 .cta.live{background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,106,26,.7);color:#fff;grid-template-areas:"s i" "b i"}.cta.live b{font-size:40px;font-variant-numeric:tabular-nums;color:var(--or)}
 .ring{position:relative;width:180px;height:180px;margin:0 auto}.ring svg{width:100%;height:100%}.rc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.rc b{font:700 52px/1 var(--ls);font-variant-numeric:tabular-nums}.rc small{color:var(--mute);font-size:13px}
 .qk:has(.qb:nth-child(3):last-child){grid-template-columns:repeat(3,1fr)}
+/* ---------- v4 ---------- */
+.gg{grid-template-columns:1fr;gap:12px}
+.gg .gc{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"i t n";padding:16px;border-radius:24px}
+.gg .gt b{font-size:18px}
+.gc.mars{margin-bottom:12px}
+#app.sr{animation:sr .32s cubic-bezier(.2,.8,.2,1) both}#app.sl{animation:sl .32s cubic-bezier(.2,.8,.2,1) both}
+@keyframes sr{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes sl{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#app.sr,#app.sl{animation:none}}
+.pt{margin-top:calc(env(safe-area-inset-top,0px) + 30px)}
+.wrap{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
+.imp{margin-top:12px;text-align:center;color:var(--mute);font-size:14px}.imp b{color:var(--or)}
 </style>
 </head>
 <body>
@@ -557,14 +569,14 @@ function rsCheck(){if(RS.end&&Date.now()>=RS.end){edit(today(),function(d){d.red
 setInterval(function(){rsCheck();if(RS.end&&S.tab==='red'){var el=$('#rst');if(el)el.textContent=medFmt((RS.end-Date.now())/1000)}},1000);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)rsCheck()});
 var APPS=[['Instagram','instagram://'],['TikTok','snssdk1233://'],['X','twitter://'],['YouTube','youtube://']];
-function vRed(){var d=day(today()),r=num(d.red),C=2*Math.PI*52,p=Math.min(r/30,1),over=r>30;
+function vRed(){var d=day(today()),r=redToday(),C=2*Math.PI*52,p=Math.min(r/30,1),over=r>30;
   var h='<h1 class="pt">Redes</h1><div class="hero2"><div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#2c2c2e" stroke-width="9"/><circle cx="60" cy="60" r="52" fill="none" stroke="'+(over?'#ff453a':'#ff6a1a')+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-p)).toFixed(1)+'" transform="rotate(-90 60 60)"/></svg><div class="rc"><b>'+r+'</b><small>de 30 min</small></div></div>'+
    '<div class="hb">'+bars(lastN(14,function(x){return num(x.red)}),30,function(v){return v<=30})+'</div><div class="hax"><span>hace 14 días</span><span>hoy</span></div>'+
    '<div class="hs"><div><b>'+hstreak('red')+'</b><span>Racha</span></div><div><b>'+Math.max(0,30-r)+'′</b><span>Le quedan</span></div><div><b>'+best(function(x){return HAB.red.ok(x)})+'</b><span>Récord</span></div></div></div>';
   if(RS.end)h+='<div class="cta live"><small>Sesión en curso · '+esc(RS.app)+'</small><b id="rst">'+medFmt((RS.end-Date.now())/1000)+'</b><button class="b" data-a="rsend">Terminar</button></div>';
   else{h+='<h2>Sesión con tiempo</h2><div class="qk">'+[5,10,15].map(function(m){return'<button class="qb'+(m===10?' f':'')+'" data-a="rsq" data-v="'+m+'"><b>'+m+'</b><small>min</small></button>'}).join('')+'</div><div class="chips" style="margin-top:10px">'+APPS.map(function(a,i){return'<button class="b" data-a="rsapp" data-v="'+i+'" aria-pressed="'+((S.rsa||0)===i)+'">'+a[0]+'</button>'}).join('')+'</div>';}
-  h+='<h2>Apuntar minutos</h2><div class="row"><button class="b" data-a="red" data-v="-5">−5</button><button class="b" data-a="red" data-v="5">+5</button><button class="b" data-a="red" data-v="15">+15</button></div>';
-  h+='<details><summary>Pausa al abrir Instagram (una vez)</summary><ol><li>Abra la app Atajos › Automatización › Nueva automatización personal › App › Instagram › «Se abre» › Siguiente.</li><li>Añada la acción «Mostrar página web» con la URL https://msocarrades.github.io/pausa.html</li><li>Añada «Elegir del menú» con la pregunta «¿Por qué entra?» y dos opciones: «Algo concreto» y «Impulso».</li><li>Dentro de «Impulso» añada la acción «Ir a la pantalla de inicio». Deje «Algo concreto» vacío.</li><li>Pulse Siguiente, desactive «Preguntar antes de ejecutar» y pulse OK.</li><li>Repita con TikTok, X o YouTube si quiere.</li></ol></details>';h+='<details><summary>Bloqueo real del iPhone (una vez)</summary><ol><li>Ajustes › Tiempo de uso › Usar código de Tiempo de uso: ponga un código que no recuerde (mejor que lo elija otra persona).</li><li>Límites de apps › Añadir límite › Redes sociales › 30 min › «Bloquear al finalizar el límite».</li><li>Al llegar a 30 minutos, el iPhone cortará Instagram y las demás hasta mañana.</li></ol></details>';
+  var ii=IG.imp[today()]||0;if(ii)h+='<p class="imp">Hoy ha frenado <b>'+ii+'</b> '+(ii===1?'impulso':'impulsos')+'</p>';
+  h+='<details><summary>Pausa y registro automático (una vez)</summary><ol><li><b>Atajo 1 · al abrir Instagram.</b> Atajos › Automatización › + › App › Instagram › «Se abre». Acciones:</li><li>«Mostrar página web»: https://msocarrades.github.io/pausa.html</li><li>«Elegir del menú», pregunta «¿Por qué entra?», opciones «Algo concreto» e «Impulso».</li><li>En «Algo concreto»: «Fecha actual» y «Guardar archivo» (desactive «Preguntar dónde», ruta /ig_inicio.txt, sobrescribir).</li><li>En «Impulso»: «Fecha actual» › «Formatear fecha» personalizado yyyy-MM-dd_HHmm › «Obtener contenido de URL» https://api.github.com/repos/msocarrades/mars-data/contents/ig/[fecha formateada]_imp.txt con método PUT, cabecera Authorization = Bearer + su llave, cuerpo JSON: message = imp y content = MQ== › «Eliminar archivo» ig_inicio.txt › «Ir a la pantalla de inicio».</li><li><b>Atajo 2 · al cerrar Instagram.</b> Nueva automatización › App › Instagram › «Se cierra». Acciones: «Obtener archivo» ig_inicio.txt (desactive «Error si no se encuentra») › «Si» no tiene valor › «Detener atajo» › «Obtener tiempo entre fechas» entre ese archivo y la fecha actual, en minutos › «Fecha actual» › «Formatear fecha» yyyy-MM-dd_HHmm › «Obtener contenido de URL» https://api.github.com/repos/msocarrades/mars-data/contents/ig/[fecha]_[minutos]m.txt con PUT y la misma cabecera y cuerpo › «Eliminar archivo» ig_inicio.txt.</li><li>En ambas, desactive «Preguntar antes de ejecutar».</li></ol></details>';h+='<details><summary>Bloqueo real del iPhone (una vez)</summary><ol><li>Ajustes › Tiempo de uso › Usar código de Tiempo de uso: ponga un código que no recuerde (mejor que lo elija otra persona).</li><li>Límites de apps › Añadir límite › Redes sociales › 30 min › «Bloquear al finalizar el límite».</li><li>Al llegar a 30 minutos, el iPhone cortará Instagram y las demás hasta mañana.</li></ol></details>';
   return h}
 S.prev='';
 function render(){var V={home:vHome,hoy:vHoy,bib:vBibH,bibr:vBib,med:vMedH,jr:vJrH,jrw:vJr,red:vRed,mars:vMars,exp:vExp,expf:vExpF};
@@ -577,6 +589,31 @@ document.addEventListener('click',function(ev){var b=ev.target.closest('[data-a]
   else if(a==='rsapp'){S.rsa=+v;render()}
   else if(a==='rsq'){var ap=APPS[S.rsa||0];RS={end:Date.now()+(+v)*60000,min:+v,app:ap[0]};rsSave();render();setTimeout(function(){location.href=ap[1]},300)}
   else if(a==='rsend'){var used=Math.max(1,Math.round((RS.min*60000-(RS.end-Date.now()))/60000));edit(today(),function(d){d.red=num(d.red)+Math.min(used,RS.min)});RS={end:0,min:0,app:''};rsSave();render()}});
+/* ---------- v4: full-width cards + swipe navigation ---------- */
+function hcard(id,hot){var H=HAB[id],st=hstreak(id),done=H.ok(day(today()));
+  var sub=done?'Hecho hoy':typeof H.sub==='function'?H.sub():H.sub;if(id==='red'){var r=redToday();sub=r+' de 30 min hoy'}
+  return'<button class="gc'+(hot?' hot':'')+(done?' done':'')+'" data-a="tab" data-v="'+id+'"><span class="gi">'+ic(H.ic)+'</span><span class="gt"><b>'+H.t+'</b><small>'+sub+'</small></span><span class="gn"><b>'+st+'</b><small>'+ic('flame')+'racha</small></span></button>'}
+S.hist=[];S.fwd=[];S.nav='';
+var _render=render;render=function(){var prev=S.prev,a=$('#app');
+  if(prev&&prev!==S.tab&&!S.nav){S.hist.push(prev);S.fwd=[];if(S.hist.length>30)S.hist.shift()}
+  _render();var top=a.querySelector('.top');if(top)top.remove();
+  if(prev!==S.tab){a.classList.remove('fade','sl','sr');void a.offsetWidth;a.classList.add(S.nav==='back'?'sl':'sr')}
+  S.nav=''};
+function goBack(){if(!S.hist.length)return;S.fwd.push(S.tab);S.nav='back';S.tab=S.hist.pop();render();scrollTo(0,0)}
+function goFwd(){if(!S.fwd.length)return;var t=S.fwd.pop();S.hist.push(S.tab);S.nav='fwd';S.tab=t;render();scrollTo(0,0)}
+var TS=null;
+document.addEventListener('touchstart',function(e){if(e.touches.length!==1)return;var t=e.target;if(t.closest&&t.closest('input,textarea,select,.chips,.hb'))return;TS={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}},{passive:true});
+document.addEventListener('touchend',function(e){if(!TS)return;var c=e.changedTouches[0],dx=c.clientX-TS.x,dy=c.clientY-TS.y,dt=Date.now()-TS.t;var st=TS;TS=null;
+  if(dt>700||Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*.6)return;if(dx>0&&S.tab!=='home')goBack();else if(dx<0)goFwd()},{passive:true});
+/* ---------- automatic social minutes from the iPhone Shortcuts log (files in mars-data/ig) ---------- */
+var IG={at:0,days:{},imp:{}};try{var ig0=JSON.parse(localStorage.getItem('ce27ig')||'null');if(ig0)IG=ig0}catch(e){}
+function redToday(){var k=today(),a=IG.days[k];return Math.max(num(day(k).red),a||0)}
+function igFetch(){if(!SY.tok||Date.now()-IG.at<60000)return;IG.at=Date.now();
+  fetch('https://api.github.com/repos/msocarrades/mars-data/contents/ig?ref=main',{headers:{'Authorization':'Bearer '+SY.tok,'Accept':'application/vnd.github+json'},cache:'no-store'}).then(function(r){return r.ok?r.json():[]}).then(function(L){var days={},imp={};
+    (Array.isArray(L)?L:[]).forEach(function(f){var m=/^(\d{4}-\d\d-\d\d)_(\d{4})_(\d+)m/.exec(f.name||'');if(m){days[m[1]]=(days[m[1]]||0)+(+m[3]);return}var i=/^(\d{4}-\d\d-\d\d)_\d{4}_imp/.exec(f.name||'');if(i)imp[i[1]]=(imp[i[1]]||0)+1});
+    IG.days=days;IG.imp=imp;try{localStorage.setItem('ce27ig',JSON.stringify(IG))}catch(x){}
+    Object.keys(days).forEach(function(k){if(num(day(k).red)<days[k]){DB.days[k]=DB.days[k]||{};DB.days[k].red=days[k]}});_persist();if(S.tab==='red'||S.tab==='home')soft()}).catch(function(){})}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)igFetch()});setTimeout(igFetch,1500);setInterval(function(){if(S.tab==='red')igFetch()},60000);
 render();
 })();
 </script>
