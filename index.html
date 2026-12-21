@@ -209,6 +209,24 @@ body:before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
 .wm{display:flex;align-items:center;gap:12px}
 .logo{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 5px rgba(255,56,0,.85)) drop-shadow(0 0 12px rgba(255,56,0,.45))}
 .gi.gl{background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.gi.gl svg{width:30px;height:30px;filter:drop-shadow(0 0 4px rgba(255,56,0,.85)) drop-shadow(0 0 10px rgba(255,56,0,.4))}
+/* ---------- centred layout ---------- */
+.hd{text-align:center;padding:calc(4vh + 10px) 4px 4px}
+.wm{justify-content:center;font-size:44px;letter-spacing:.16em;margin-left:.16em}
+.logo{width:48px;height:48px}
+.hdd{margin-top:12px}
+.nowl{text-align:center;margin:10px 4px 0}
+body.home .wrap{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+body.home #app{flex:1;display:flex;flex-direction:column}
+body.home .gc.mars{margin-top:7vh}
+body.home .foot{margin-top:auto;padding-top:22px}
+.pt{text-align:center;margin-left:0;margin-right:0}
+.mrun{min-height:calc(100dvh - 190px);display:flex;flex-direction:column;justify-content:center}
+.mrun .med{margin-top:0}
+.cta{grid-template-columns:1fr;grid-template-areas:"s" "b";justify-items:center;text-align:center}.cta svg.i{display:none}
+.cta.live{grid-template-areas:"s" "b" "i";gap:6px}.cta.live .b{grid-area:i}
+.qk{justify-items:stretch}
+#app h2{justify-content:center;text-align:center}
+.bib~h2,.L-bib{text-align:left}
 </style>
 </head>
 <body>
@@ -560,8 +578,8 @@ function hero(id){var H=HAB[id],st=hstreak(id),b=best(function(d){return H.ok(d)
   '<div class="hs"><div><b>'+b+'</b><span>Récord</span></div><div><b>'+wk+'/7</b><span>Esta semana</span></div><div><b>'+(id==='red'?num(day(today()).red)+'′':id==='med'?num(day(today()).med)+'′':H.ok(day(today()))?'Sí':'—')+'</b><span>Hoy</span></div></div></div>'}
 function vMedH(){var h='<h1 class="pt">Meditar</h1>';
   if(MT.total){var C=2*Math.PI*58,left=MT.left,tot=MT.total;
-    h+='<div class="med'+(MT.run?' run':'')+'"><i class="br"></i><svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="58" fill="none" stroke-width="3"/><circle id="medr" cx="66" cy="66" r="58" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-left/tot)).toFixed(1)+'" transform="rotate(-90 66 66)"/></svg><div class="mt"><b id="medt">'+medFmt(left)+'</b><small id="medb">'+(MT.run?'Inhale':'En pausa')+'</small></div></div>';
-    h+='<div class="row" style="justify-content:center;margin-top:14px"><button class="b f" data-a="medgo" style="min-width:150px">'+ic(MT.run?'pause':'play')+(MT.run?'Pausa':'Continuar')+'</button><button class="b" data-a="medstop">'+ic('stop')+'Terminar</button></div>';
+    h+='<div class="mrun"><div class="med'+(MT.run?' run':'')+'"><i class="br"></i><svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="58" fill="none" stroke-width="3"/><circle id="medr" cx="66" cy="66" r="58" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-dasharray="'+C.toFixed(1)+'" stroke-dashoffset="'+(C*(1-left/tot)).toFixed(1)+'" transform="rotate(-90 66 66)"/></svg><div class="mt"><b id="medt">'+medFmt(left)+'</b><small id="medb">'+(MT.run?'Inhale':'En pausa')+'</small></div></div>';
+    h+='<div class="row" style="justify-content:center;margin-top:14px"><button class="b f" data-a="medgo" style="min-width:150px">'+ic(MT.run?'pause':'play')+(MT.run?'Pausa':'Continuar')+'</button><button class="b" data-a="medstop">'+ic('stop')+'Terminar</button></div></div>';
     return h}
   h+=hero('med')+'<h2>Meditar ahora</h2><div class="qk">'+[5,10,20,30].map(function(m){return'<button class="qb'+(m===20?' f':'')+'" data-a="medq" data-v="'+m+'"><b>'+m+'</b><small>min</small></button>'}).join('')+'</div>';
   return h}
@@ -600,7 +618,7 @@ function hcard(id,hot){var H=HAB[id],st=hstreak(id),done=H.ok(day(today()));
   var sub=done?'Hecho hoy':typeof H.sub==='function'?H.sub():H.sub;if(id==='red'){var r=redToday();sub=r+' de 30 min hoy'}
   return'<button class="gc'+(hot?' hot':'')+(done?' done':'')+'" data-a="tab" data-v="'+id+'"><span class="gi">'+ic(H.ic)+'</span><span class="gt"><b>'+H.t+'</b><small>'+sub+'</small></span><span class="gn"><b>'+st+'</b><small>'+ic('flame')+'racha</small></span></button>'}
 S.hist=[];S.fwd=[];S.nav='';
-var _render=render;render=function(){var prev=S.prev,a=$('#app');
+var _render=render;render=function(){var prev=S.prev,a=$('#app');document.body.classList.toggle('home',S.tab==='home');
   if(prev&&prev!==S.tab&&!S.nav){S.hist.push(prev);S.fwd=[];if(S.hist.length>30)S.hist.shift()}
   _render();var top=a.querySelector('.top');if(top)top.remove();
   if(prev!==S.tab){a.classList.remove('fade','sl','sr');void a.offsetWidth;a.classList.add(S.nav==='back'?'sl':'sr')}
