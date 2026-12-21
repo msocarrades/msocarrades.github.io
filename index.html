@@ -652,9 +652,10 @@ function syncBox(){var h='<h2>Sincronización con el Mac</h2>';
   h+='<div class="xl"><div class="kv"><span>Estado</span><b>'+(SY.busy?'Sincronizando…':SY.err?'Error':'Activa')+'</b></div><div class="kv"><span>Última subida</span><b>'+(w?(w.toDateString()===new Date().toDateString()?'Hoy ':dateES(key(w))+' ')+hhmm(w):'Nunca')+'</b></div></div>';
   if(SY.err)h+='<p class="sub" style="margin:8px 4px 0;color:#ff453a">'+esc(SY.err)+'</p>';
   h+='<p class="sub" style="margin:8px 4px 0">Cada cambio se sube solo. MARS lo vuelca en su planner del Mac cada noche, o al momento si le dice «sincroniza».</p>';
-  return h+'<button class="ci" data-a="sync">Sincronizar ahora</button><button class="b big danger" data-a="untok">Quitar llave</button>'}
+  return h+'<button class="ci" data-a="sync">Sincronizar ahora</button><button class="ci" data-a="desklink">Copiar enlace para el ordenador</button><button class="b big danger" data-a="untok">Quitar llave</button>'}
 document.addEventListener('click',function(ev){var b=ev.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
   if(a==='tok'){var v=($('#tok')||{}).value||'';v=v.trim();if(!/^(github_pat_|ghp_)\w+/.test(v)){toast('Esa no parece una llave de GitHub Señor.');return}SY.tok=v;try{localStorage.setItem('ce27tok',v)}catch(x){}SY.err='';render();syncPush(true)}
+  else if(a==='desklink'){var u=location.origin+'/escritorio/#k='+encodeURIComponent(SY.tok);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast('Enlace copiado Señor. Péguelo en el navegador del ordenador.')}).catch(function(){prompt('Copie este enlace',u)})}
   else if(a==='sync'){syncPush(true);render()}
   else if(a==='untok'){if(b.getAttribute('data-c')!=='1'){b.setAttribute('data-c','1');b.textContent='Pulse otra vez para quitarla';return}SY.tok='';try{localStorage.removeItem('ce27tok')}catch(x){}render()}});
 if(SY.tok)setTimeout(syncPush,3000);
@@ -760,7 +761,7 @@ function vzPaint(){if(S.tab!=='voz')return;var o=$('#vzorb');if(o)o.className='v
 function vzEnd(){var c=VZ.conv;VZ.conv=null;VZ.st='idle';if(c){try{c.endSession()}catch(x){}}vzPaint()}
 
 var VZ_NORM=function(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()};
-var VZ_TOOLS={
+var VZ_TOOLS={planner:function(){return'Esa acción solo está en el ordenador; en el móvil usa registrar, marcar_hecho o estado_hoy.'},
   registrar:function(p){var t=VZ_NORM(p&&p.tipo),n=num(p&&p.cantidad),k=today(),out='';
     edit(k,function(d){
       if(t==='agua'){d.water=num(d.water)+n;out='Agua: '+d.water+' vasos hoy.'}
