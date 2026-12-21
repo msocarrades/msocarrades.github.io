@@ -300,6 +300,25 @@ body.intro.home .gg .gc:nth-child(4){animation-delay:.72s}
 body.intro.home .foot{animation-delay:.86s}
 body.intro.home #app{animation:none!important}
 @media(prefers-reduced-motion:reduce){body.intro.home *{animation:none!important}}
+
+.vz{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:8px}
+.vz h1{margin:0 0 26px}
+.vz-orb{position:relative;width:min(62vw,260px);aspect-ratio:1;border:0;padding:0;border-radius:50%;background:radial-gradient(circle at 50% 45%,#2a0c00,#000 70%);cursor:pointer}
+.vz-orb span{position:absolute;border-radius:50%;inset:0}
+.vz-r1{border:2px solid #ff3800;box-shadow:0 0 30px rgba(255,56,0,.45),inset 0 0 30px rgba(255,56,0,.25)}
+.vz-r2{inset:14%!important;border:1px solid rgba(255,56,0,.4)}
+.vz-c{inset:42%!important;background:#fff3ea;box-shadow:0 0 24px #ff3800}
+.vz-listening .vz-r2{animation:vzb 2.4s ease-in-out infinite}
+.vz-speaking .vz-r1{animation:vzs .9s ease-in-out infinite}.vz-speaking .vz-c{animation:vzs .6s ease-in-out infinite}
+.vz-connecting .vz-r1{animation:vzb 1s linear infinite;opacity:.6}
+@keyframes vzb{50%{transform:scale(1.08);opacity:.6}}
+@keyframes vzs{50%{transform:scale(1.06)}}
+.vz-st{margin:22px 0 8px;font-size:18px;color:#fff}
+.vz-log{width:100%;max-width:520px;min-height:80px;text-align:left}
+.vz-log p{margin:8px 0;font-size:15px;line-height:1.4;color:rgba(255,255,255,.75)}.vz-log p.u{text-align:right;color:rgba(255,255,255,.45)}
+.vz-end{margin-top:10px;background:#ff3800;color:#000;border:0;border-radius:22px;min-height:44px;padding:0 22px;font:600 16px inherit;cursor:pointer}
+.vz-lnk{margin-top:18px;display:inline-block}
+@media (prefers-reduced-motion:reduce){.vz-orb span{animation:none!important}}
 </style>
 </head>
 <body>
@@ -714,6 +733,29 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden)igFe
 function setVH(){document.documentElement.style.setProperty('--vh',window.innerHeight+'px')}setVH();addEventListener('resize',setVH);addEventListener('orientationchange',function(){setTimeout(setVH,300)});
 document.body.classList.add('intro');setTimeout(function(){document.body.classList.remove('intro')},1900);
 render();
+/* ---------- voz: MARS en tiempo real (ElevenLabs) ---------- */
+var VZ={conv:null,st:'idle',log:[]},VZ_AGENT='agent_6801mact4cgre2gvg2p1nq54013v',VZ_LIB='./vz-elevenlabs.js';
+function vzEsc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function vzMsg(){return VZ.st==='connecting'?'Conectando…':VZ.st==='listening'?'Le escucho Señor':VZ.st==='speaking'?'MARS está hablando':VZ.st==='error'?(VZ.err||'No he podido conectar'):'Toque la esfera para hablar'}
+function vVoz(){return '<div class="vz"><h1>MARS</h1><button class="vz-orb vz-'+VZ.st+'" id="vzorb" data-a="vz" aria-label="'+(VZ.conv?'Terminar conversación':'Hablar con MARS')+'"><span class="vz-r1"></span><span class="vz-r2"></span><span class="vz-c"></span></button><p class="vz-st" id="vzst">'+vzEsc(vzMsg())+'</p><div class="vz-log" id="vzlog">'+VZ.log.slice(-6).map(function(m){return '<p class="'+(m.u?'u':'a')+'">'+vzEsc(m.t)+'</p>'}).join('')+'</div>'+(VZ.conv?'<button class="vz-end" data-a="vz">Terminar</button>':'')+'<a class="lnk vz-lnk" href="'+MARS_URL+'" target="_blank" rel="noopener">Escribir a MARS</a></div>'}
+function vzPaint(){if(S.tab!=='voz')return;var o=$('#vzorb');if(o)o.className='vz-orb vz-'+VZ.st;var t=$('#vzst');if(t)t.textContent=vzMsg();var l=$('#vzlog');if(l)l.innerHTML=VZ.log.slice(-6).map(function(m){return '<p class="'+(m.u?'u':'a')+'">'+vzEsc(m.t)+'</p>'}).join('');var e=document.querySelector('.vz-end');if(!!e!==!!VZ.conv)render()}
+function vzEnd(){var c=VZ.conv;VZ.conv=null;VZ.st='idle';if(c){try{c.endSession()}catch(x){}}vzPaint()}
+function vzStart(){if(VZ.conv||VZ.st==='connecting')return;VZ.st='connecting';VZ.err='';vzPaint();
+  var md=navigator.mediaDevices;if(!md||!md.getUserMedia){VZ.st='error';VZ.err='Este navegador no permite usar el micrófono.';vzPaint();return}
+  md.getUserMedia({audio:true}).then(function(s){s.getTracks().forEach(function(t){t.stop()});return import(VZ_LIB)}).then(function(m){
+    return m.Conversation.startSession({agentId:VZ_AGENT,connectionType:'websocket',
+      onConnect:function(){VZ.st='listening';vzPaint()},
+      onDisconnect:function(){VZ.conv=null;if(VZ.st!=='error')VZ.st='idle';vzPaint()},
+      onError:function(e){VZ.st='error';VZ.err='Se ha cortado la conexión con MARS.';vzPaint()},
+      onModeChange:function(x){if(!VZ.conv&&VZ.st!=='connecting')return;VZ.st=x&&x.mode==='speaking'?'speaking':'listening';vzPaint()},
+      onMessage:function(x){if(!x||!x.message)return;VZ.log.push({u:x.source==='user',t:x.message});if(VZ.log.length>40)VZ.log.shift();vzPaint()}})
+  }).then(function(c){VZ.conv=c;if(VZ.st==='connecting')VZ.st='listening';vzPaint()}).catch(function(e){VZ.conv=null;VZ.st='error';VZ.err=e&&e.name==='NotAllowedError'?'Necesito permiso para usar el micrófono.':'No he podido conectar con MARS.';vzPaint()})}
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-a="vz"]');if(!b)return;if(VZ.conv)vzEnd();else vzStart()});
+var _vzHome=vHome;vHome=function(){if(S.tab==='voz')return vVoz();
+  return _vzHome().replace('<a class="gc mars" href="'+MARS_URL+'" target="_blank" rel="noopener">','<button class="gc mars" data-a="tab" data-v="voz">').replace('</span></a><div class="gg">','</span></button><div class="gg">')};
+var _vzRender=render;render=function(){if(S.tab!=='voz'&&VZ.conv)vzEnd();_vzRender()};
+if(S.tab==='home')render();
+
 })();
 </script>
 </body>
