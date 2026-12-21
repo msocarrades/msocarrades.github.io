@@ -538,7 +538,7 @@ function bars(vals,goal,ok){var mx=Math.max(goal||1,Math.max.apply(null,vals.con
 function lastN(n,fn){var a=[];for(var i=n-1;i>=0;i--)a.push(fn(day(addD(today(),-i)),addD(today(),-i)));return a}
 function best(fn){var b=0,c=0;for(var i=400;i>=0;i--){var k=addD(today(),-i);if(fn(day(k),k)){c++;if(c>b)b=c}else c=0}return b}
 var HAB={
- med:{t:'Meditar',ic:'circle',goal:20,u:'min',v:function(d){return num(d.med)},ok:function(d){return num(d.med)>=20},sub:'20 min · 22:00'},
+ med:{t:'Meditar',ic:'circle',goal:20,u:'min',v:function(d){return num(d.med)},ok:function(d){return num(d.med)>0},sub:'20 min · 22:00'},
  bib:{t:'Biblia',ic:'book',goal:1,u:'',v:function(d){return(d.ce||{}).bib?1:0},ok:function(d){return!!(d.ce||{}).bib},sub:function(){var p=DB.bibp;return BIBX[p.b-1][0]+' '+p.c}},
  jr:{t:'Diario',ic:'pen',goal:1,u:'',v:function(d){return auto('jr',d,'')?1:0},ok:function(d){return auto('jr',d,'')},sub:'3 preguntas · 22:20'},
  red:{t:'Redes',ic:'phone',goal:30,u:'min',v:function(d){return num(d.red)},ok:function(d){return d.red!==undefined&&d.red!==''&&num(d.red)<=30},sub:'Máximo 30 min'}};
