@@ -740,10 +740,33 @@ function vzMsg(){return VZ.st==='connecting'?'Conectando…':VZ.st==='listening'
 function vVoz(){return '<div class="vz"><h1>MARS</h1><button class="vz-orb vz-'+VZ.st+'" id="vzorb" data-a="vz" aria-label="'+(VZ.conv?'Terminar conversación':'Hablar con MARS')+'"><span class="vz-r1"></span><span class="vz-r2"></span><span class="vz-c"></span></button><p class="vz-st" id="vzst">'+vzEsc(vzMsg())+'</p><div class="vz-log" id="vzlog">'+VZ.log.slice(-6).map(function(m){return '<p class="'+(m.u?'u':'a')+'">'+vzEsc(m.t)+'</p>'}).join('')+'</div>'+(VZ.conv?'<button class="vz-end" data-a="vz">Terminar</button>':'')+'<a class="lnk vz-lnk" href="'+MARS_URL+'" target="_blank" rel="noopener">Escribir a MARS</a></div>'}
 function vzPaint(){if(S.tab!=='voz')return;var o=$('#vzorb');if(o)o.className='vz-orb vz-'+VZ.st;var t=$('#vzst');if(t)t.textContent=vzMsg();var l=$('#vzlog');if(l)l.innerHTML=VZ.log.slice(-6).map(function(m){return '<p class="'+(m.u?'u':'a')+'">'+vzEsc(m.t)+'</p>'}).join('');var e=document.querySelector('.vz-end');if(!!e!==!!VZ.conv)render()}
 function vzEnd(){var c=VZ.conv;VZ.conv=null;VZ.st='idle';if(c){try{c.endSession()}catch(x){}}vzPaint()}
+
+var VZ_NORM=function(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()};
+var VZ_TOOLS={
+  registrar:function(p){var t=VZ_NORM(p&&p.tipo),n=num(p&&p.cantidad),k=today(),out='';
+    edit(k,function(d){
+      if(t==='agua'){d.water=num(d.water)+n;out='Agua: '+d.water+' vasos hoy.'}
+      else if(t==='pasos'){d.steps=Math.round(n);out='Pasos de hoy: '+d.steps+'.'}
+      else if(t==='meditacion'){d.med=num(d.med)+n;d.ce=d.ce||{};d.ce.med=true;out='Meditación: '+d.med+' minutos hoy.'}
+      else if(t==='redes'){d.red=num(d.red)+n;out='Redes: '+d.red+' de 30 minutos hoy.'}
+      else if(t==='sueno'){d.sleep=n;out='Sueño: '+n+' horas.'}
+      else if(t==='animo'){d.mood=Math.max(1,Math.min(5,Math.round(n)));out='Ánimo: '+d.mood+' de 5.'}
+      else out='No sé registrar eso.'});
+    try{render()}catch(e){}return out},
+  marcar_hecho:function(p){var q=VZ_NORM(p&&p.que),k=today(),B=blocks(k).filter(function(b){return !b.tr}),
+      alias={biblia:'bib',lectura:'bib',meditacion:'med',meditar:'med',journaling:'jr',diario:'jr',gimnasio:'gym',gym:'gym',paseo:'paseo',caso:'cas',ideas:'ide',craft:'cra',movilidad:'mov','meal prep':'meal',cultura:'cul',habilidades:'hab',revision:'rev',personas:'rel'},
+      id='';for(var a in alias)if(q.indexOf(a)>=0){id=alias[a];break}
+    var b=B.filter(function(x){return x.id===id||VZ_NORM(x.t).indexOf(q)>=0})[0];
+    if(!b&&id)b={id:id,t:q};if(!b)return 'No encuentro ese bloque en el plan de hoy.';
+    edit(k,function(d){d.ce=d.ce||{};d.ce[b.id]=true});try{render()}catch(e){}return 'Marcado como hecho: '+b.t+'.'},
+  estado_hoy:function(){var k=today(),d=day(k),B=blocks(k).filter(function(b){return !b.tr}),nb=nowBlock(),
+      hechos=B.filter(function(b){return on(k,b)}).map(function(b){return b.t}),pend=B.filter(function(b){return !on(k,b)}).map(function(b){return (b.a?b.a+' ':'')+b.t});
+    return JSON.stringify({fecha:k,pasos:num(d.steps),agua_vasos:num(d.water),meditacion_min:num(d.med),redes_min:num(d.red),hechos:hechos,pendientes:pend,ahora:nb?((nb.now?'ahora: ':'siguiente: ')+nb.b.a+' '+nb.b.t):''})}
+};
 function vzStart(){if(VZ.conv||VZ.st==='connecting')return;VZ.st='connecting';VZ.err='';vzPaint();
   var md=navigator.mediaDevices;if(!md||!md.getUserMedia){VZ.st='error';VZ.err='Este navegador no permite usar el micrófono.';vzPaint();return}
   md.getUserMedia({audio:true}).then(function(s){s.getTracks().forEach(function(t){t.stop()});return import(VZ_LIB)}).then(function(m){
-    return m.Conversation.startSession({agentId:VZ_AGENT,connectionType:'websocket',
+    return m.Conversation.startSession({agentId:VZ_AGENT,connectionType:'websocket',clientTools:VZ_TOOLS,
       onConnect:function(){VZ.st='listening';vzPaint()},
       onDisconnect:function(){VZ.conv=null;if(VZ.st!=='error')VZ.st='idle';vzPaint()},
       onError:function(e){VZ.st='error';VZ.err='Se ha cortado la conexión con MARS.';vzPaint()},
