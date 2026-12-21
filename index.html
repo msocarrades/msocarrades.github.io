@@ -275,6 +275,13 @@ body.home .logo{width:70px;height:70px;margin-left:-6px}
 @media(max-height:700px){body.home .wm{font-size:36px}body.home .logo{width:54px;height:54px}}
 body.home #app{justify-content:safe center}
 @media(max-height:700px){body.home .gc.mars,body.home .gg .gc{min-height:56px}body.home .gc{padding:8px 14px}body.home .gn b{font-size:24px}}
+/* cards stretch to fill all the free height; links at the very bottom */
+body.home #app{justify-content:flex-start;padding-top:clamp(8px,2.5vh,26px)}
+body.home .gc.mars{flex:1 1 0;min-height:60px;margin-bottom:10px}
+body.home .gg{flex:4 1 30px;display:flex;flex-direction:column;min-height:0}
+body.home .gg .gc{flex:1 1 0;min-height:60px}
+body.home .foot{margin-top:12px;padding-bottom:4px}
+body.home .wrap{height:var(--vh,100dvh)}
 </style>
 </head>
 <body>
@@ -686,6 +693,7 @@ function igFetch(){if(!SY.tok||Date.now()-IG.at<60000)return;IG.at=Date.now();
     IG.days=days;IG.imp=imp;try{localStorage.setItem('ce27ig',JSON.stringify(IG))}catch(x){}
     Object.keys(days).forEach(function(k){if(num(day(k).red)<days[k]){DB.days[k]=DB.days[k]||{};DB.days[k].red=days[k]}});_persist();if(S.tab==='red'||S.tab==='home')soft()}).catch(function(){})}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)igFetch()});setTimeout(igFetch,1500);setInterval(function(){if(S.tab==='red')igFetch()},60000);
+function setVH(){document.documentElement.style.setProperty('--vh',window.innerHeight+'px')}setVH();addEventListener('resize',setVH);addEventListener('orientationchange',function(){setTimeout(setVH,300)});
 render();
 })();
 </script>
