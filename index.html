@@ -752,7 +752,7 @@ function setVH(){document.documentElement.style.setProperty('--vh',window.innerH
 document.body.classList.add('intro');setTimeout(function(){document.body.classList.remove('intro')},1900);
 render();
 /* ---------- voz: MARS en tiempo real (ElevenLabs) ---------- */
-var VZ={conv:null,st:'idle',log:[]},VZ_AGENT='agent_6801mact4cgre2gvg2p1nq54013v',VZ_LIB='./vz-elevenlabs.js';
+var VZ={conv:null,st:'idle',log:[]},VZ_AGENT='agent_0101madd8wgbft98nzezcffrcbw6',VZ_LIB='./vz-elevenlabs.js';
 function vzEsc(t){return String(t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function vzMsg(){return VZ.st==='connecting'?'Conectando…':VZ.st==='listening'?'Le escucho Señor':VZ.st==='speaking'?'MARS está hablando':VZ.st==='error'?(VZ.err||'No he podido conectar'):'Toque la esfera para hablar'}
 function vzSide(){var st={};try{st=JSON.parse(VZ_TOOLS.estado_hoy())}catch(e){}var f=function(l,v){return '<div class="vzk"><small>'+l+'</small><b>'+vzEsc(v)+'</b></div>'};return '<aside class="vz-side"><h3>Hoy</h3>'+f('Pasos',(st.pasos||0).toLocaleString('es-ES'))+f('Agua',(st.agua_vasos||0)+' vasos')+f('Meditación',(st.meditacion_min||0)+' min')+f('Redes',(st.redes_min||0)+' / 30 min')+(st.ahora?'<p class="vz-now">'+vzEsc(st.ahora)+'</p>':'')+((st.hechos||[]).length?'<p class="vz-done">Hecho: '+vzEsc(st.hechos.join(', '))+'</p>':'')+'</aside>'}
