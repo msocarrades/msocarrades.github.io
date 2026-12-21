@@ -208,6 +208,7 @@ body:before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;
 .hdd{font:600 13px/1 var(--ls);letter-spacing:.14em;color:var(--mute);margin-top:10px}
 .wm{display:flex;align-items:center;gap:12px}
 .logo{width:40px;height:40px;flex:none;filter:drop-shadow(0 0 5px rgba(255,56,0,.85)) drop-shadow(0 0 12px rgba(255,56,0,.45))}
+.gi.gl{background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.gi.gl svg{width:30px;height:30px;filter:drop-shadow(0 0 4px rgba(255,56,0,.85)) drop-shadow(0 0 10px rgba(255,56,0,.4))}
 </style>
 </head>
 <body>
@@ -549,7 +550,7 @@ function hcard(id,hot){var H=HAB[id],st=hstreak(id),vals=lastN(7,function(d){ret
 function vHome(){var k=today(),nb=nowBlock(),hot=nb&&nb.now?nb.b.k:'',d=new Date();
   var h='<div class="hd"><div class="wm"><svg class="logo" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="#ff3800" stroke-width="1.5"/><circle cx="12" cy="12" r="2.3" fill="#fff3ea"/></svg>MARS</div><div class="hdd">'+(DIA[parse(k).getDay()]+' '+parse(k).getDate()+' '+MES[parse(k).getMonth()].slice(0,3)).toUpperCase()+'</div></div>';
   if(nb)h+='<p class="nowl">'+(nb.now?'Ahora':'A las '+nb.b.a)+' · <b>'+esc(nb.b.t)+'</b></p>';
-  h+='<a class="gc mars" href="'+MARS_URL+'" target="_blank" rel="noopener"><span class="gi">'+ic('msg')+'</span><span class="gt"><b>MARS</b><small>Hablar con su asistente</small></span><span class="go">'+ic('right')+'</span></a>';
+  h+='<a class="gc mars" href="'+MARS_URL+'" target="_blank" rel="noopener"><span class="gi gl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.4" fill="none" stroke="#ff3800" stroke-width="1.6"/><circle cx="12" cy="12" r="2.3" fill="#fff3ea"/></svg></span><span class="gt"><b>MARS</b><small>Hablar con su asistente</small></span><span class="go">'+ic('right')+'</span></a>';
   h+='<div class="gg">'+['med','bib','jr','red'].map(function(id){return hcard(id,hot===id)}).join('')+'</div>';
   h+='<div class="foot"><button class="lnk" data-a="tab" data-v="hoy">Plan del día</button><span>·</span><button class="lnk" data-a="tab" data-v="mars">Ajustes</button></div>';
   return h}
