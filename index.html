@@ -352,6 +352,18 @@ html:has(body.coreon),body.coreon{overflow:hidden;overscroll-behavior:none}
 @keyframes cpulse{50%{opacity:.35}}
 #coreScr .ccap{position:absolute;z-index:2;left:24px;right:24px;bottom:calc(92px + env(safe-area-inset-bottom,0px));margin:0;text-align:center;font:400 16px/1.4 'Helvetica Neue',Helvetica,-apple-system,Arial,sans-serif;color:#ffd9c9;min-height:2.8em;opacity:.9}
 #coreScr .cgo{position:absolute;z-index:4;left:50%;bottom:calc(26px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(255,56,0,.08);border:1px solid rgba(255,56,0,.45);color:#ffd9c9;border-radius:999px;padding:11px 26px;font:600 12px 'Helvetica Neue',Helvetica,-apple-system,Arial,sans-serif;letter-spacing:.3em}
+
+/* reposo: pantalla en negro hasta tocarla */
+#mSleep{position:fixed;inset:0;z-index:80;background:#000;opacity:1;transition:opacity 1.3s ease}
+#mSleep.off{opacity:0;pointer-events:none}
+#mSleep small{position:absolute;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom,0px));text-align:center;font:600 10px 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:.4em;color:rgba(255,120,70,.22)}
+@keyframes cfin{from{opacity:0;transform:translateY(12px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes cfade{from{opacity:0}to{opacity:1}}
+#coreScr.boot .cbg{animation:cfade 1.6s ease both}
+#coreScr.boot .ccore{animation:cfade 1.8s ease .25s both}
+#coreScr.boot .cc{animation:cfin 1s cubic-bezier(.2,.7,.2,1) .7s both}
+#coreScr.boot .ccap{animation:cfin .9s cubic-bezier(.2,.7,.2,1) 1s both}
+#coreScr.boot .cgo{animation:cfin .9s cubic-bezier(.2,.7,.2,1) 1.2s both}
 </style>
 </head>
 <body>
@@ -862,9 +874,21 @@ function corePaint(){if(!CORE.el)return;var m=$('#cmst');if(!m)return;var st=VZ.
   var c=$('#ccap');if(c){var l=VZ.log[VZ.log.length-1];c.textContent=st==='error'?(VZ.err||''):(VZ.conv&&l&&!l.u?l.t:'')}}
 var _cHome=vHome;vHome=function(){if(S.tab==='core')return '';return _cHome().replace('data-a="tab" data-v="voz"','data-a="tab" data-v="core"')};
 var _cRender=render;render=function(){var on=S.tab==='core';if(on)coreBuild();document.body.classList.toggle('coreon',on);_cRender();if(on){corePaint();cRun()}};
+
+/* reposo: negro por defecto; al tocar, la interfaz aparece con fundidos y MARS responde por voz */
+var MSL={on:false,el:null,act:Date.now(),hid:0};
+function mSleep(){if(MSL.on||S.tab!=='core')return;if(!MSL.el){var d=document.createElement('div');d.id='mSleep';d.innerHTML='<small>TOQUE PARA DESPERTAR A MARS</small>';document.body.appendChild(d);MSL.el=d;
+    d.addEventListener('click',function(e){e.stopPropagation();mWake(true)})}
+  MSL.on=true;MSL.el.classList.remove('off');if(CORE.el)CORE.el.classList.remove('boot')}
+function mWake(voz){if(!MSL.on)return;MSL.on=false;MSL.act=Date.now();if(CORE.el){CORE.el.classList.remove('boot');void CORE.el.offsetWidth;CORE.el.classList.add('boot')}
+  MSL.el.classList.add('off');if(voz&&!VZ.conv)vzStart()}
+['pointerdown','touchstart','keydown'].forEach(function(ev){addEventListener(ev,function(){MSL.act=Date.now()},true)});
+setInterval(function(){if(!MSL.on&&S.tab==='core'&&!VZ.conv&&VZ.st!=='connecting'&&Date.now()-MSL.act>5*60e3)mSleep()},20000);
+document.addEventListener('visibilitychange',function(){if(document.hidden)MSL.hid=Date.now();else if(MSL.hid&&Date.now()-MSL.hid>60e3&&!VZ.conv)mSleep()});
 if(S.tab==='home'&&location.hash!=='#voz')S.tab='core';
 if(location.hash==='#voz')S.tab='voz';
 if(S.tab==='home'||S.tab==='voz'||S.tab==='core')render();
+if(S.tab==='core')mSleep();
 
 })();
 </script>
