@@ -356,7 +356,7 @@ html:has(body.coreon),body.coreon{overflow:hidden;overscroll-behavior:none}
 /* reposo: pantalla en negro hasta tocarla */
 #mSleep{position:fixed;inset:0;z-index:80;background:#000;opacity:1;transition:opacity 1.3s ease}
 #mSleep.off{opacity:0;pointer-events:none}
-#mSleep small{position:absolute;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom,0px));text-align:center;font:600 10px 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:.4em;color:rgba(255,120,70,.22)}
+#mSleep small{position:absolute;left:0;right:0;bottom:calc(40px + env(safe-area-inset-bottom,0px));text-align:center;font:600 10px 'Helvetica Neue',Helvetica,Arial,sans-serif;letter-spacing:.3em;line-height:1.9;color:rgba(255,120,70,.45)}
 @keyframes cfin{from{opacity:0;transform:translateY(12px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 @keyframes cfade{from{opacity:0}to{opacity:1}}
 #coreScr.boot .cbg{animation:cfade 1.6s ease both}
@@ -891,14 +891,14 @@ function mSleep(){if(MSL.on||S.tab!=='core')return;if(!MSL.el){var d=document.cr
     d.addEventListener('click',function(e){e.stopPropagation();if(WK.on)return;if(WK.none||WK.denied){mWake(true);return}wkArm()})}
   MSL.on=true;MSL.el.classList.remove('off');if(CORE.el)CORE.el.classList.remove('boot');if(WK.ok)wkArm();else wkTx()}
 /* «Hola MARS» en el móvil: el primer toque solo da permiso al micrófono; luego basta con decirlo */
-var WK={rec:null,on:false,ok:false,none:false,denied:false};
-function wkTx(){var t=$('#mSlTx');if(t)t.textContent=WK.on?'DIGA «HOLA MARS»':(WK.none||WK.denied)?'TOQUE PARA DESPERTAR A MARS':'TOQUE PARA ACTIVAR EL MICRÓFONO'}
-function wkMatch(t){t=String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ');return /\b(hola|oye|hey|ey)\s+(mars|marte|marz|marx|marc|mart|mar|mas|max)\b/.test(t)}
+var WK={rec:null,on:false,ok:false,none:false,denied:false,err:'',heard:''};
+function wkTx(){var t=$('#mSlTx');if(!t)return;var m=WK.on?'DIGA «HOLA MARS»':(WK.none||WK.denied)?'TOQUE PARA DESPERTAR A MARS':'TOQUE PARA ACTIVAR EL MICRÓFONO';var d=WK.none?'SIN RECONOCIMIENTO DE VOZ EN ESTE IPHONE':WK.err?'FALLO: '+WK.err.toUpperCase():WK.heard?'OÍDO: «'+WK.heard.slice(0,40)+'»':'';t.innerHTML=m+(d?'<br><span style="opacity:.8;letter-spacing:.15em">'+d.replace(/[<>&]/g,'')+'</span>':'')}
+function wkMatch(t){t=String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ');return /\b(hola|oye|hey|ey)\s+(mars|marte|marz|marx|marc|mart|marcs|mark|marx|mar|mas|max|mares)\b/.test(t)||/^\s*(mars|marte|marz|marx)\s*$/.test(t)}
 function wkStop(){WK.on=false;var r=WK.rec;WK.rec=null;if(r){r.onend=null;try{r.abort()}catch(e){}}wkTx()}
 function wkArm(){if(WK.on||!MSL.on)return;var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){WK.none=true;wkTx();return}
-  var r=new SR();r.lang='es-ES';r.continuous=true;r.interimResults=true;
-  r.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++){if(wkMatch(e.results[i][0].transcript)){wkStop();mWake(true);return}}};
-  r.onerror=function(e){if(e.error==='not-allowed'||e.error==='service-not-allowed'){WK.denied=!WK.ok;WK.ok=false;wkStop()}};
+  var r=new SR();r.lang='es-ES';r.continuous=false;r.interimResults=true;r.maxAlternatives=3;
+  r.onresult=function(e){for(var i=e.resultIndex;i<e.results.length;i++){var R=e.results[i];for(var j=0;j<R.length;j++){if(wkMatch(R[j].transcript)){wkStop();mWake(true);return}}WK.heard=R[0].transcript;WK.err='';wkTx()}};
+  r.onerror=function(e){if(e.error!=='no-speech'&&e.error!=='aborted')WK.err=String(e.error||'desconocido');if(e.error==='not-allowed'||e.error==='service-not-allowed'){WK.denied=!WK.ok;WK.ok=false;wkStop()}else wkTx()};
   r.onstart=function(){WK.ok=true;WK.denied=false;wkTx()};
   r.onend=function(){WK.rec=null;WK.on=false;if(MSL.on&&WK.ok)setTimeout(wkArm,250);else wkTx()};
   try{r.start();WK.rec=r;WK.on=true;wkTx()}catch(e){WK.on=false;wkTx()}}
