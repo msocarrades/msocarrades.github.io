@@ -786,6 +786,8 @@ function vzMsg(){return VZ.st==='connecting'?'Conectando…':VZ.st==='listening'
 function vzSide(){var st={};try{st=JSON.parse(VZ_TOOLS.estado_hoy())}catch(e){}var f=function(l,v){return '<div class="vzk"><small>'+l+'</small><b>'+vzEsc(v)+'</b></div>'};return '<aside class="vz-side"><h3>Hoy</h3>'+f('Pasos',(st.pasos||0).toLocaleString('es-ES'))+f('Agua',(st.agua_vasos||0)+' vasos')+f('Meditación',(st.meditacion_min||0)+' min')+f('Redes',(st.redes_min||0)+' / 30 min')+(st.ahora?'<p class="vz-now">'+vzEsc(st.ahora)+'</p>':'')+((st.hechos||[]).length?'<p class="vz-done">Hecho: '+vzEsc(st.hechos.join(', '))+'</p>':'')+'</aside>'}
 function vVoz(){return '<div class="vz">'+vzSide()+'<div class="vz-main"><h1>MARS</h1><button class="vz-orb vz-'+VZ.st+'" id="vzorb" data-a="vz" aria-label="'+(VZ.conv?'Terminar conversación':'Hablar con MARS')+'"><span class="vz-r1"></span><span class="vz-r2"></span><span class="vz-c"></span></button><p class="vz-st" id="vzst">'+vzEsc(vzMsg())+'</p><div class="vz-log" id="vzlog">'+VZ.log.slice(-6).map(function(m){return '<p class="'+(m.u?'u':'a')+'">'+vzEsc(m.t)+'</p>'}).join('')+'</div>'+(VZ.conv?'<button class="vz-end" data-a="vz">Terminar</button>':'')+'<a class="lnk vz-lnk" href="'+MARS_URL+'" target="_blank" rel="noopener">Escribir a MARS</a></div></div>'}
 function vzPaint(){corePaint();if(S.tab!=='voz')return;var o=$('#vzorb');if(o)o.className='vz-orb vz-'+VZ.st;var t=$('#vzst');if(t)t.textContent=vzMsg();var l=$('#vzlog');if(l)l.innerHTML=VZ.log.slice(-6).map(function(m){return '<p class="'+(m.u?'u':'a')+'">'+vzEsc(m.t)+'</p>'}).join('');var e=document.querySelector('.vz-end');if(!!e!==!!VZ.conv)render()}
+function vzIsBye(t){t=String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z\s]/g,' ').replace(/\s+/g,' ').trim();return t.length<40&&/\bperfecto\b\s*(muchas\s+)?gracias\b/.test(t)}
+function vzBye(){clearTimeout(VZ.byeT);VZ.bye=false;vzEnd();try{if(typeof mSleep==='function')mSleep()}catch(e){}}
 function vzEnd(){var c=VZ.conv;VZ.conv=null;VZ.st='idle';if(c){try{c.endSession()}catch(x){}}vzPaint()}
 
 var VZ_NORM=function(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()};
@@ -817,8 +819,8 @@ function vzStart(){if(VZ.conv||VZ.st==='connecting')return;VZ.st='connecting';VZ
       onConnect:function(){VZ.st='listening';vzPaint()},
       onDisconnect:function(){VZ.conv=null;if(VZ.st!=='error')VZ.st='idle';vzPaint()},
       onError:function(e){VZ.st='error';VZ.err='Se ha cortado la conexión con MARS.';vzPaint()},
-      onModeChange:function(x){if(!VZ.conv&&VZ.st!=='connecting')return;VZ.st=x&&x.mode==='speaking'?'speaking':'listening';vzPaint()},
-      onMessage:function(x){if(!x||!x.message)return;VZ.log.push({u:x.source==='user',t:x.message});if(VZ.log.length>40)VZ.log.shift();vzPaint()}})
+      onModeChange:function(x){if(!VZ.conv&&VZ.st!=='connecting')return;VZ.st=x&&x.mode==='speaking'?'speaking':'listening';vzPaint();if(VZ.bye&&VZ.st==='listening'){clearTimeout(VZ.byeT);VZ.byeT=setTimeout(vzBye,500)}},
+      onMessage:function(x){if(!x||!x.message)return;if(x.source==='user'&&vzIsBye(x.message)){VZ.bye=true;clearTimeout(VZ.byeT);VZ.byeT=setTimeout(vzBye,7000)}VZ.log.push({u:x.source==='user',t:x.message});if(VZ.log.length>40)VZ.log.shift();vzPaint()}})
   }).then(function(c){VZ.conv=c;if(VZ.st==='connecting')VZ.st='listening';vzPaint()}).catch(function(e){VZ.conv=null;VZ.st='error';VZ.err=e&&e.name==='NotAllowedError'?'Necesito permiso para usar el micrófono.':'No he podido conectar con MARS.';vzPaint()})}
 document.addEventListener('click',function(ev){var b=ev.target.closest('[data-a="vz"]');if(!b)return;if(VZ.conv)vzEnd();else vzStart()});
 var _vzHome=vHome;vHome=function(){if(S.tab==='voz')return vVoz();
