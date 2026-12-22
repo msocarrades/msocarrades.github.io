@@ -876,7 +876,11 @@ function corePaint(){if(!CORE.el)return;var m=$('#cmst');if(!m)return;var st=VZ.
   m.classList.toggle('rdy',st==='idle');CORE.el.classList.toggle('live',st!=='idle'&&st!=='error');
   var c=$('#ccap');if(c){var l=VZ.log[VZ.log.length-1];c.textContent=st==='error'?(VZ.err||''):(VZ.conv&&l&&!l.u?l.t:'')}}
 var _cHome=vHome;vHome=function(){if(S.tab==='core')return '';return _cHome().replace('data-a="tab" data-v="voz"','data-a="tab" data-v="core"')};
-var _cRender=render;render=function(){if(SFXTAB!=null&&SFXTAB!==S.tab)sfx();SFXTAB=S.tab;var on=S.tab==='core';if(on)coreBuild();document.body.classList.toggle('coreon',on);_cRender();if(on){corePaint();cRun()}};
+function mReveal(){if(S.tab==='core'){if(CORE.el){CORE.el.classList.remove('boot');void CORE.el.offsetWidth;CORE.el.classList.add('boot')}return}
+  var a=$('#app');if(!a)return;var els=[].slice.call(a.children);[].slice.call(a.querySelectorAll('.gc,.card,section')).forEach(function(e){if(els.indexOf(e)<0&&els.indexOf(e.parentNode)<0)els.push(e)});
+  els.forEach(function(e,i){e.style.animation='none';void e.offsetWidth;e.style.animation='cfin .7s cubic-bezier(.2,.7,.2,1) '+(30+Math.min(i,16)*70)+'ms both'});
+  clearTimeout(mReveal.t);mReveal.t=setTimeout(function(){els.forEach(function(e){e.style.animation=''})},3000)}
+var _cRender=render;render=function(){var chg=SFXTAB!=null&&SFXTAB!==S.tab;if(chg)sfx();SFXTAB=S.tab;if(chg)setTimeout(mReveal,0);var on=S.tab==='core';if(on)coreBuild();document.body.classList.toggle('coreon',on);_cRender();if(on){corePaint();cRun()}};
 
 /* reposo: negro por defecto; al tocar, la interfaz aparece con fundidos y MARS responde por voz */
 var MSL={on:false,el:null,act:Date.now(),hid:0};
