@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d8muEV33rBcGWqVaWsge2XDwDG7PHrmxHyTI5zpURF8=' 'sha256-4Y6l0AEtW3csnBngmrhqXyhfQ3yl6ltIeIUQKIFPs1s='; style-src 'unsafe-inline'; font-src data:; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d8tm7tJ/ySv6ButIOiiCNvJ6kR/Sp7H/bHzpI5yODR4=' 'sha256-0DyFoGmmIEMuQ0SO8osAiBuygvJOmNQ+0glaTAQvd6g='; style-src 'unsafe-inline'; font-src data:; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Focus</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f4f4">
@@ -158,10 +158,11 @@ const redraw=()=>window.rare.redraw?.();
 /* ---------- lo que usa la app ---------- */
 const old=()=>box?.saved||box?.since||today();
 window.rare={
+ calm(){A.sure='';msg=''},
  open:()=>new Promise(r=>{done=r;show(box?'open':'new')}),
  store:{rows:()=>Object.entries(d),put(id,v){if(v)d[id]=v;else delete d[id];return write()}},
  banner:()=>days(old())>=30?'<div class="demo"><span>Hace un mes que no guardas una copia</span><button data-pwa="save">Guardar</button></div>':'',
- bring:()=>`<p class="note">En la página de Claude: Progreso, Ajustes, Pasar al iPhone. Copia y pega aquí.</p><input id="f-code" aria-label="Tus datos" autocomplete="off" autocapitalize="none" placeholder="Pega aquí" style="margin-top:16px"><button class="btn" data-pwa="restore">Traer mis datos</button>${msg?`<p class="note" role="status" style="padding:14px 0 0">${msg}</p>`:''}`,
+ bring:()=>`<p class="note">En la página de Claude: Progreso, Ajustes, Pasar al iPhone. Copia y pega aquí.</p>${A.sure?'':'<input id="f-code" aria-label="Tus datos" autocomplete="off" autocapitalize="none" placeholder="Pega aquí" style="margin-top:16px">'}<button class="btn" data-pwa="restore">${A.sure?'Reemplazar los de este iPhone':'Traer mis datos'}</button>${msg?`<p class="note" role="status" style="padding:14px 0 0">${msg}</p>`:''}`,
  settings:()=>`${canBio?`<div class="line"><span>Abrir con Face ID</span><button data-pwa="bio" style="min-height:44px">${box.bio?'Quitar':'Activar'}</button></div>`:''}<div class="line"><span>Copia cifrada<span class="sub">${box.saved?'Última, '+new Date(box.saved+'T12:00').toLocaleDateString('es',{day:'numeric',month:'long'}):'Ninguna todavía'}</span></span><button data-pwa="save" style="min-height:44px">Guardar</button></div><button class="line" data-pwa="code"><span>Cambiar código</span></button><button class="line" data-pwa="lock"><span>Bloquear ahora</span></button>${msg?`<p class="note" role="status" style="padding:14px 0">${msg}</p>`:''}`};
 const A={
  async bio(){if(box.bio){const{bio,...o}=box;box=o;keep();msg='Quitado. Puedes borrar también la llave «Focus» en la app Contraseñas.'}else if(await addBio())msg='Face ID activado.'},
@@ -169,8 +170,9 @@ const A={
   try{if(navigator.canShare?.({files:[f]}))await navigator.share({files:[f]});else{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}box={...box,saved:today()};keep();msg='Copia guardada. Solo se abre con tu código.'}catch(e){msg=e.name==='AbortError'?'':'No se ha podido guardar la copia.'}},
  code(){msg='';window.rare.hide();show('new')},
  async lock(){await chain.catch(()=>{});location.reload()},
- async restore(){const k=$('#f-code').value.trim();let r;try{const j=JSON.parse(k);r=j.focus===1&&j.rows;if(!Object.values(r).some(x=>x?.sched?.length&&x.log))throw 0}catch{msg='El texto no está completo. Vuelve a copiarlo.';return}
-  d=r;await write();navigator.clipboard?.writeText('').catch(()=>{});msg='';window.rare.fill(Object.entries(d))}};
+ async restore(){const k=A.sure||$('#f-code').value.trim();let r;try{const j=JSON.parse(k);r=j.focus===1&&j.rows;if(!Object.values(r).some(x=>x?.sched?.length&&x.log))throw 0}catch{msg='El texto no está completo. Vuelve a copiarlo.';return}
+  if(!A.sure&&Object.entries(d).some(([i,v])=>/^(m-|n-|a-|money)/.test(i)||v.log&&Object.keys(v.log).length)){A.sure=k;msg='Ya has anotado cosas en este iPhone. Si sigues, se cambian por las que traes.';return}
+  A.sure='';d=r;await write();navigator.clipboard?.writeText('').catch(()=>{});msg='';window.rare.fill(Object.entries(d))}};
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-pwa]');if(!b)return;await A[b.dataset.pwa]();if(!step)redraw()});
 /* al salir se tapa la pantalla; tras un minuto fuera se cierra con llave y la memoria se vacía */
 const veil=on=>document.documentElement.classList.toggle('veil',on);
@@ -251,7 +253,7 @@ const max=(a,b)=>a>b?a:b;
 const defStart=()=>{const t=today();return t.slice(5,7)==='12'?(+t.slice(0,4)+1)+'-01-01':t};
 /* ---------- estado ---------- */
 let real={habits:[],settings:{},money:null,months:{},notes:{},logs:{}},demo=null,ready=false,loadErr='',store=null;
-const S={tab:'hoy',sheet:null,pick:[],q:0};
+const S={tab:'hoy',sheet:null,pick:[0,1,2,3,4,5,6],q:0};
 const D=()=>demo||real,habits=()=>[...D().habits].sort((a,b)=>(at(a)||'99')<(at(b)||'99')?-1:(at(a)||'99')>(at(b)||'99')?1:a.created<b.created?-1:1);
 /* dos horarios: trabajo, y descanso en fines de semana y vacaciones (hasta restTo, incluido) */
 const REST='',restTo=()=>D().settings.restTo??REST,resting=k=>dow(k)>4||k<=restTo();
@@ -291,7 +293,7 @@ function take(rows){rows=rows.map(([k,v])=>[k,v.icon==='bible'?{...v,icon:'cross
  for(const h of real.habits)if(q[h.id]&&!hs.some(x=>x.id===h.id))hs.push(h);
  real.habits=hs;real.months=ms;real.notes=ns;real.logs=ls;ready=true;loadErr='';render()}
 async function boot(){
- if(window.rare){rare.redraw=()=>{render();if(['settings','bring'].includes(S.sheet?.type))sheet()};rare.fill=x=>{S.sheet=null;take(x);sheet()};rare.hide=()=>{S.sheet=null;sheet()};rare.say=toast;await rare.open();store=rare.store;return take(store.rows())}
+ if(window.rare){rare.redraw=()=>{render();if(['settings','bring'].includes(S.sheet?.type))sheet()};rare.fill=x=>{S.sheet=null;S.tab='hoy';shown=null;take(x);sheet()};rare.hide=()=>{S.sheet=null;sheet()};rare.say=toast;{const b=act.bring;act.bring=()=>{rare.calm();b()}}await rare.open();store=rare.store;take(store.rows());if(!real.habits.length&&!real.settings.start){real.settings={...SEED.s};S.pick=PRE.map((_,i)=>i);act.begin();render();sheet()}return}
  if(!window.claude?.use)return localStore();
  const t=setTimeout(()=>{if(!ready){loadErr='Tus hábitos tardan en cargar. Comprueba la conexión y que has iniciado sesión en Claude.';render()}},10000);
  const[db,user]=await Promise.all([claude.use('db'),claude.use('user')]);
@@ -330,7 +332,7 @@ function dawn(){const el=$('#dawn'),k=today(),set=real.settings,can=ready&&!demo
 /* ---------- vistas ---------- */
 const top_=(t,a,ic,l)=>(demo?'<div class="demo"><span>Ejemplo</span><button data-a="demoOff">Salir</button></div>':'')+`<div class="top"><h1>${t}</h1>${a?`<button class="round" data-a="${a}" aria-label="${l}">${I(ic)}</button>`:''}</div>`;
 const QT=[['Primero di quién quieres ser. Después, haz lo que tengas que hacer.','Epicteto'],['No es que tengamos poco tiempo, es que perdemos mucho.','Séneca'],['Lo que se interpone en el camino se convierte en camino.','Marco Aurelio'],['Nada grande se crea de repente.','Epicteto'],['No discutas más sobre cómo ser un hombre bueno. Sé uno.','Marco Aurelio'],['Mientras aplazamos, la vida pasa.','Séneca'],['¿Cuánto más vas a esperar para exigirte lo mejor?','Epicteto'],['Las cosas son difíciles porque no nos atrevemos.','Séneca'],['Unas cosas dependen de nosotros y otras no.','Epicteto'],['Sufrimos más en la imaginación que en la realidad.','Séneca'],['El alma se tiñe del color de sus pensamientos.','Marco Aurelio'],['No actúes como si fueras a vivir diez mil años.','Marco Aurelio'],['El fuego pone a prueba el oro; la adversidad, a los fuertes.','Séneca']],QC=['Si caes, vuelve a empezar.','Marco Aurelio'];
-const PRE=[["Meditar","mind","07:30",1,"tres respiraciones"],["Entrenar","gym","18:30",1,"10 flexiones"],["Leer","book","22:00",1,"una página"],["Agua","water","",6,""],["Caminar","run","19:00",1,"10 minutos"],["Dormir","moon","23:00",1,""],["Macros","food","21:15",1,"llegar a la proteína"],["Diario","pen","22:15",1,"una frase"],["Madrugar","sun","07:00",1,""],["Ahorrar","coin","21:00",1,""],["Detox","phone","21:45",1,""],["Estudiar","book","17:00",1,"10 minutos"]];
+const SEED=JSON.parse(atob('eyJwIjpbWyJNZWRpdGFyIiwibWluZCIsIjA3OjMwIiwxLCJ0cmVzIHJlc3BpcmFjaW9uZXMiXSxbIkJpYmxpYSIsImNyb3NzIiwiMDg6MDAiLDEsInVuIHZlcnNcdTAwZWRjdWxvIl0sWyJDYW1pbmFyIiwicnVuIiwiMTk6MDAiLDEsIjEwIG1pbnV0b3MiXSxbIk1hY3JvcyIsImZvb2QiLCIyMToxNSIsMSwibGxlZ2FyIGEgbGEgcHJvdGVcdTAwZWRuYSJdLFsiRGV0b3giLCJwaG9uZSIsIjIxOjQ1IiwxLCIiXSxbIlNvYnJpbyIsImdsYXNzIiwiMjI6MDAiLDEsIiJdLFsiRGlhcmlvIiwicGVuIiwiMjI6MTUiLDEsInVuYSBmcmFzZSJdXSwicyI6eyJzdGFydCI6IjIwMjctMDEtMDEiLCJyZXN0VG8iOiIyMDI3LTAxLTEwIn19')),PRE=SEED.p;
 function vEmpty(){return `<section class="hero dk" style="margin-top:8px"><p class="stake">Un año, un día cada vez</p><span class="huge">365</span><p class="nx" style="font-size:24px;min-height:0">¿Qué vas a cumplir cada día?</p></section>
  <div class="pick">${PRE.map((p,i)=>`<button data-a="pick" data-i="${i}" aria-pressed="${S.pick.includes(i)}">${p[0]}</button>`).join('')}<button data-a="new" aria-label="Crear otro hábito">${I('plus',20)}</button></div>
  <button class="btn" style="margin-top:28px" data-a="begin" ${S.pick.length?'':'disabled'}>Empezar</button>${window.rare?'<button class="btn txt" data-a="bring">Ya tengo datos</button>':''}<button class="btn txt" data-a="demo">Ver ejemplo</button>`}
@@ -475,7 +477,7 @@ function sheet(){const s=S.sheet;if(!s){if(dlg.open)dlg.close();return}const y=d
  if(s.type==='out')o=hd('Pasar al iPhone')+`<p class="note">Copia tus datos y pégalos en Focus, en tu iPhone, al abrirla por primera vez.</p><textarea id="f-out" readonly aria-label="Tus datos" style="margin-top:16px;color:var(--mut);font-size:13px">${esc(pack())}</textarea><button class="btn" data-a="copyOut">Copiar mis datos</button>`;
  if(s.type==='bring')o=hd('Ya tengo datos')+rare.bring();
  if(s.type==='how')o=hd('La regla')+[['Cumple el día.','Sumas uno.'],['Falla uno.','Queda marcado. Al día siguiente cumples o lo pierdes todo.'],['Falla dos.','Vuelves a cero.']].map(([a,b])=>`<div class="rule"><b>${a}</b><p>${b}</p></div>`).join('')+'<p class="note" style="margin-top:14px">Tras un fallo tienes 7 días para demostrarlo: si caes otra vez, también vuelves a cero.</p>';
- if(s.type==='settings')o=hd('Ajustes')+`<div class="line"><label for="f-start">Inicio</label><input id="f-start" type="date" value="${start()}"></div><div class="line"><label for="f-restto">Descanso hasta<span class="sub">Y todos los fines de semana</span></label><input id="f-restto" type="date" value="${restTo()}"></div>${window.rare&&!demo?rare.settings()+``:''}${!window.rare&&!demo&&D().habits.length?`<button class="line" data-a="out"><span>Pasar al iPhone</span>${I('right',18)}</button>`:''}<button class="line" data-a="how"><span>La regla</span>${I('right',18)}</button>${D().habits.length&&!demo?`<button class="line" data-a="pact"><span>Tu promesa</span>${I('right',18)}</button>`:''}<button class="line" data-a="${demo?'demoOff':'demo'}"><span>${demo?'Salir del ejemplo':'Ver ejemplo'}</span>${I('right',18)}</button>`;
+ if(s.type==='settings')o=hd('Ajustes')+`<div class="line"><label for="f-start">Inicio</label><input id="f-start" type="date" value="${start()}"></div><div class="line"><label for="f-restto">Descanso hasta<span class="sub">Y todos los fines de semana</span></label><input id="f-restto" type="date" value="${restTo()}"></div>${window.rare&&!demo?rare.settings()+``:''}${!window.rare&&!demo&&D().habits.length?`<button class="line" data-a="out"><span>Pasar al iPhone</span>${I('right',18)}</button>`:''}<button class="line" data-a="bring"><span>Traer mis datos de Claude</span>${I('right',18)}</button><button class="line" data-a="how"><span>La regla</span>${I('right',18)}</button>${D().habits.length&&!demo?`<button class="line" data-a="pact"><span>Tu promesa</span>${I('right',18)}</button>`:''}<button class="line" data-a="${demo?'demoOff':'demo'}"><span>${demo?'Salir del ejemplo':'Ver ejemplo'}</span>${I('right',18)}</button>`;
  dlg.innerHTML='<div class="sh">'+o+'</div>';if(!dlg.open)dlg.showModal();dlg.scrollTop=y}
 let tt;function toast(m,b,f){clearTimeout(tt);toastEl.innerHTML='<span></span>'+(b?'<button></button>':'');toastEl.firstChild.textContent=m;if(b){toastEl.lastChild.textContent=b;toastEl.lastChild.onclick=()=>{toastEl.hidden=true;f()}}toastEl.hidden=false;tt=setTimeout(()=>toastEl.hidden=true,b?6000:4000)}
 /* ---------- acciones ---------- */
