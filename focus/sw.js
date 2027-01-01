@@ -1,4 +1,4 @@
-const V='focus-fe362ab633',F=['./','manifest.webmanifest','180.png','192.png'];
+const V='focus-7ad713a911',F=['./','manifest.webmanifest','180.png','192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 /* solo borra lo suyo: en este dominio viven otras webs */
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('focus-')&&x!==V).map(x=>caches.delete(x)))).then(()=>clients.claim())));
