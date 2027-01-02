@@ -1,4 +1,4 @@
-const V='focus-4280306fdb',F=['./','manifest.webmanifest','180.png','192.png'],A='focus-s-fe865e47',M=["s/agua.mp3","s/bosque.mp3","s/campana.mp3","s/fuego.mp3","s/lluvia.mp3","s/mar.mp3","s/viento.mp3"];
+const V='focus-767b3abdd3',F=['./','manifest.webmanifest','180.png','192.png'],A='focus-s-fe865e47',M=["s/agua.mp3","s/bosque.mp3","s/campana.mp3","s/fuego.mp3","s/lluvia.mp3","s/mar.mp3","s/viento.mp3"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F.map(u=>new Request(u,{cache:'reload'})))).then(()=>skipWaiting())));
 /* los sonidos van en su propia caché: se bajan una vez y no con cada versión */
 const songs=()=>caches.open(A).then(c=>Promise.all(M.map(u=>c.match(u).then(r=>r||c.add(new Request(u,{cache:'reload'})).catch(()=>{})))));
