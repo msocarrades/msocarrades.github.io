@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Awyz1Nry3k4PGgxp0NTs2FCUqEKH2neeyenAFQwTt88=' 'sha256-BpFp5U/VzsBaydjZxz5XUidUtqcRpYIsT1NgOxg3x+I='; style-src 'unsafe-inline'; font-src data:; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'">
+<html lang="es"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Awyz1Nry3k4PGgxp0NTs2FCUqEKH2neeyenAFQwTt88=' 'sha256-h43U5zqnyGy2wWHXJtnAPzh7jvSirKHTa8v4zX7qraE='; style-src 'unsafe-inline'; font-src data:; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'self'; media-src blob:; base-uri 'none'; form-action 'none'">
 <title>Focus</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f4f4">
@@ -134,6 +134,7 @@ dialog.fs{height:100%;height:100dvh;max-height:none;margin:0 auto;inset:0;border
 .gate{max-width:320px;margin:0 auto;padding-top:4vh;text-align:center}.gate h2{margin:0 0 8px;font-size:22px}.gate>p{color:var(--mut);margin:0}.gate .gm{min-height:24px;margin:10px 0;color:var(--badt)}.gate form{margin-top:12px}.dots{display:flex;justify-content:center;gap:20px;margin:26px 0 0}.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--ink)}.dots .on{background:var(--ink)}.keys{display:grid;grid-template-columns:repeat(3,76px);justify-content:space-between;gap:14px 0;margin:10px auto 20px;max-width:276px}.keys button{height:76px;border-radius:50%;background:var(--card);font-size:28px;font-weight:500;touch-action:manipulation;user-select:none;-webkit-user-select:none}.keys .q{background:none;display:grid;place-items:center}.keys button:active{background:var(--line)}
 @media(max-height:700px){.gate{padding-top:0}.dots{margin-top:14px}.gate .gm{margin:4px 0}.keys{grid-template-columns:repeat(3,62px);gap:8px 0;max-width:240px;margin:6px auto 4px}.keys button{height:62px;font-size:25px}}
 .gate input{background:var(--card)}
+/*Q*/.quote{padding:30px 26px 26px;font-size:25px;font-weight:300;line-height:1.28;letter-spacing:-.015em}@media(max-width:359px){.quote{font-size:22px}}.quote span{margin-top:20px;font-size:14px;display:flex;align-items:center;gap:10px}.quote span:before{content:'';width:18px;height:1px;background:var(--fluo)}
 main{padding-top:calc(14px + env(safe-area-inset-top,0px))}.sh{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 .inst #app,.locked #app,.locked #dawn,.veil body>*{visibility:hidden!important}.veil dialog::backdrop{background:var(--bg)}
 #inst,#lock{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:calc(11vh + env(safe-area-inset-top,0px)) 28px 40px}#lock[hidden]{display:none}#inst>*,#lock form{max-width:424px;margin-left:auto;margin-right:auto}#inst img{display:block}#inst h1,#lock h1{font-size:34px;letter-spacing:-.03em;line-height:1.1;margin-top:22px;margin-bottom:12px}#inst p,#lock p{color:var(--mut);font-size:17px;margin:0 0 14px}#lock p.hot{color:var(--ember)}#lock input{margin-top:12px;background:var(--card)}#lock .btn{margin-top:14px}#lock [role=status]{margin-top:20px;color:var(--ink)}#inst ol{padding-left:22px;font-size:18px}#inst li{margin:14px 0}
@@ -384,8 +385,8 @@ function animate(cur,to){const b=$('#day'),n=$('#num'),w=shown;shown={cur,to};if
 /* ---------- mañana y noche: preparar el día y examinarlo (Séneca, De la ira III, 36) ---------- */
 const QE=['¿Qué defecto has corregido hoy?','¿A qué te has resistido hoy?','¿En qué eres mejor que ayer?'],ask=k=>QE[(diff('2026-12-27',k)+QE.length*9999)%QE.length];
 const note=k=>D().notes[k.slice(0,7)]?.d[k]||'',said=()=>Object.values(D().notes).flatMap(n=>Object.entries(n.d)).filter(x=>x[1]).sort((a,b)=>a[0]<b[0]?1:-1);
-/* una frase distinta cada vez que se entra; no se repite ninguna hasta haberlas visto todas */
-const ofDay=()=>QT[(real.settings.qn||0)*16%QT.length],enter=()=>{real.settings={...real.settings,qn:((real.settings.qn||0)+1)%QT.length};if(real.settings.start)setTimeout(()=>save('settings'))};
+/* una frase por la mañana y otra desde las tres de la tarde, en orden: cada una sale como mucho dos veces al año, y con medio año por medio */
+const ofDay=k=>{const n=QT.length,t=diff('2026-12-27',k)*2+(k===today()&&nowMin()>=900?1:0);return QT[(t%n+n)%n]};
 const nthDay=k=>{const n=diff(start(),k);return n<0?0:n%365+1};
 /* días cumplidos: solo suma, aunque la racha se rompa */
 const kept=()=>{let n=0;for(let k=start(),t=today();k<=t;k=add(k,1))n+=status(k)===1;return n};
@@ -400,7 +401,407 @@ function dawn(){const el=$('#dawn'),k=today(),set=real.settings,can=ready&&!demo
  el.innerHTML=top+sky+`<blockquote>${Q[0]}<cite>${Q[1]}</cite></blockquote>${!n?'':A.cracked?was('Ayer perdiste la racha. Hoy empieza otra.','',1):gone>1?was(`Llevas ${gone} días sin anotar. Hoy vuelves.`,'',1):yl.length?was(`Ayer, ${yd} de ${yl.length}`):''}${!A.cracked&&gone<2&&old?was(old[1]+' escribiste',note(add(k,-old[0]))):set.who?was('Quieres ser',set.who):''}<button class="btn" data-a="wake">Empezar el día</button>`}
 /* ---------- vistas ---------- */
 const top_=(t,a,ic,l)=>(demo?'<div class="demo"><span>Ejemplo</span><button data-a="demoOff">Salir</button></div>':'')+`<div class="top"><h1>${t}.</h1>${a?`<button class="round" data-a="${a}" aria-label="${l}">${I(ic)}</button>`:''}</div>`;
-const QT=[['Primero di quién quieres ser. Después, haz lo que tengas que hacer.','Epicteto'],['No es que tengamos poco tiempo, es que perdemos mucho.','Séneca'],['Lo que se interpone en el camino se convierte en camino.','Marco Aurelio'],['Nada grande se crea de repente.','Epicteto'],['No discutas más sobre cómo ser un hombre bueno. Sé uno.','Marco Aurelio'],['Mientras aplazamos, la vida pasa.','Séneca'],['¿Cuánto más vas a esperar para exigirte lo mejor?','Epicteto'],['Las cosas son difíciles porque no nos atrevemos.','Séneca'],['Unas cosas dependen de nosotros y otras no.','Epicteto'],['Sufrimos más en la imaginación que en la realidad.','Séneca'],['El alma se tiñe del color de sus pensamientos.','Marco Aurelio'],['No actúes como si fueras a vivir diez mil años.','Marco Aurelio'],['El fuego pone a prueba el oro; la adversidad, a los fuertes.','Séneca'],['No nos turban las cosas, sino lo que pensamos de ellas.','Epicteto'],['La mejor venganza es no parecerte a quien te hizo daño.','Marco Aurelio'],['Ningún viento es bueno para quien no sabe a qué puerto va.','Séneca'],['No digas que eres filósofo. Que se vea en lo que haces.','Epicteto'],['No es pobre quien tiene poco, sino quien desea más.','Séneca'],['Haz cada cosa como si fuera la última de tu vida.','Marco Aurelio'],['No pidas que todo ocurra como quieres. Quiere lo que ocurre.','Epicteto'],['Si no está bien, no lo hagas. Si no es verdad, no lo digas.','Marco Aurelio'],['Si caes, vuelve a empezar.','Marco Aurelio'],['Quien está en todas partes no está en ninguna.','Séneca'],['Lo que no es bueno para la colmena no es bueno para la abeja.','Marco Aurelio'],['Las dificultades muestran quién es cada uno.','Epicteto'],['Mira dentro. Ahí está la fuente del bien, y siempre brota si sigues cavando.','Marco Aurelio'],['Largo es el camino de los preceptos; breve, el de los ejemplos.','Séneca'],['El arte de vivir se parece más a la lucha que a la danza.','Marco Aurelio'],['La vida es como una obra de teatro: no importa cuánto dura, sino lo bien que se representa.','Séneca'],['La enfermedad estorba al cuerpo, no a la voluntad.','Epicteto'],['Recibe sin orgullo, suelta sin apego.','Marco Aurelio'],['¿Preguntas qué he progresado? He empezado a ser mi amigo.','Séneca'],['Recuerda que eres actor de una obra. Lo tuyo es hacer bien tu papel.','Epicteto'],['Sé como la roca contra la que rompen las olas: firme, y el mar se calma a su alrededor.','Marco Aurelio'],['Cada costumbre se mantiene y crece con sus propios actos.','Epicteto'],['Haz poco, si quieres estar tranquilo. Haz lo necesario.','Marco Aurelio'],['El mayor remedio contra la ira es esperar.','Séneca'],['No digas nunca «lo he perdido», sino «lo he devuelto».','Epicteto'],['Nos amamos más que a nadie, y aun así valoramos más la opinión ajena que la nuestra.','Marco Aurelio'],['Todo es ajeno, Lucilio. Solo el tiempo es nuestro.','Séneca'],['Quien te irrita no es el otro, sino tu juicio sobre él.','Epicteto'],['Trata al de abajo como querrías que te tratara el de arriba.','Séneca'],['Si haces algo bueno con esfuerzo, el esfuerzo pasa y lo bueno queda.','Musonio Rufo']];
+const QA=['Epicteto', 'Marco Aurelio', 'Musonio Rufo', 'Séneca', 'Zenón'],QT=`Calla casi siempre. Di lo necesario, y en pocas palabras.0
+Ante lo que hace otro, pregúntate para qué lo hace. Y empieza por ti.1
+Mientras estés enfadado, no hagas nada.3
+Tenemos dos oídos y una boca para escuchar más y hablar menos.4
+No vives bien este día si no lo tomas como el último.2
+Acaba contento, como la aceituna madura que cae bendiciendo el árbol.1
+No sigas, como las ovejas, al rebaño que va delante.3
+Las dificultades muestran quién es cada uno.0
+No puedes perder el pasado ni el futuro. Solo se te puede quitar el presente.1
+Dispones de lo que está en manos de la Fortuna y sueltas lo que está en las tuyas.3
+No digas nunca «lo he perdido», sino «lo he devuelto».0
+Qué pronto lo cubrirá todo el tiempo, y cuánto ha cubierto ya.1
+Nada basta a la codicia. A la naturaleza le basta con poco.3
+La libertad no se consigue cumpliendo los deseos, sino quitándolos.0
+Hemos nacido para colaborar, como los pies, como las manos.1
+Defiende tu puesto. ¿Cuál? El de hombre.3
+Haz poco, si quieres estar tranquilo. Haz lo necesario.1
+Ante el dolor encontrarás aguante. Ante el insulto, paciencia.0
+La perfección es vivir cada día como el último, sin agitación, sin pereza, sin fingir.1
+Di lo que sientes y siente lo que dices.3
+La enfermedad estorba al cuerpo, no a la voluntad.0
+Date tiempo para aprender algo bueno y deja de dar vueltas.1
+¿Preguntas qué he progresado? He empezado a ser mi amigo.3
+Considera quién eres. Ante todo, un hombre.0
+Recibe sin orgullo, suelta sin apego.1
+Solo viven quienes dedican tiempo a la sabiduría.3
+El mundo es cambio. La vida, opinión.1
+No pidas que todo ocurra como quieres. Quiere lo que ocurre.0
+La verdadera felicidad está en la virtud.3
+Digan lo que digan, yo tengo que ser bueno.1
+Sabemos demostrar que no hay que mentir. Y mentimos.0
+Mira dentro. Ahí está la fuente del bien, y siempre brota si sigues cavando.1
+Lo teméis todo como mortales y lo deseáis todo como inmortales.3
+Las ovejas no enseñan el pasto al pastor: dan lana y leche.0
+Que no te inquiete el futuro. Llegarás a él con la misma razón que usas hoy.1
+No aprendemos para la vida, sino para la escuela.3
+Lo que no es bueno para la colmena no es bueno para la abeja.1
+Soporta y renuncia.0
+Nadie te devolverá los años.3
+Mientras vives, mientras puedes, sé bueno.1
+Señal de que progresas: no criticas, no alabas, no culpas a nadie.0
+Qué tarde es empezar a vivir cuando hay que dejar de vivir.3
+Basta con juzgar bien ahora, obrar por los demás ahora y aceptar lo que venga.1
+No te rías mucho, ni de muchas cosas, ni sin medida.0
+Ama el oficio que aprendiste y descansa en él.1
+Dudar al dar es casi negarse.3
+En ningún sitio hay un retiro más tranquilo que en tu propia alma.1
+Mis riquezas son mías. Tú eres de las tuyas.3
+No puedes cambiar y seguir gustando igual a todos. Elige.0
+Si puedes soportarlo, no te quejes: sopórtalo.1
+Lo mejor después de saber es dejarse aconsejar.3
+El amo de cada uno es quien puede darle o quitarle lo que quiere.0
+Cuando algo te altere, vuelve pronto a ti.1
+Cuenta la vida por virtudes, no por años.3
+Si hoy descuidas la atención, no creas que mañana la recuperas cuando quieras.0
+No gastes lo que te queda de vida pensando en los demás.1
+Todo lo que está por venir es incierto. Vive ya.3
+Es una vergüenza que el alma se rinda antes que el cuerpo.1
+Recuerda que eres actor de una obra. Lo tuyo es hacer bien tu papel.0
+Quien no atiende a los movimientos de su propia alma acaba siendo desdichado.1
+La vida no es un bien ni un mal: es el lugar de ambos.3
+No es temible la muerte, sino el miedo a la muerte.0
+Acostúmbrate a escuchar de verdad a quien te habla.1
+Muchos viven en una pereza agitada.3
+Nadie puede robarte la voluntad.0
+Es poco lo que te queda. Vive como en una montaña.1
+Vive unos días con lo mínimo y pregúntate: ¿era esto lo que temía?3
+No esperes la república de Platón. Conténtate con avanzar un poco.1
+Mantén lo que te propones como si fuera una ley.0
+Tu ganancia es haberlo hecho.3
+El dolor no es insoportable ni eterno si recuerdas que tiene un límite.1
+Nada es más alto que la grandeza de alma, la calma y el amor a los demás.0
+Es ridículo no huir de la maldad propia, que se puede, y querer huir de la ajena.1
+Trata al de abajo como querrías que te tratara el de arriba.3
+La verdad vence por sí misma.0
+Imita al púgil, no al espadachín: su arma siempre va con él.1
+Muy breve es la vida de quien olvida el pasado, descuida el presente y teme el futuro.3
+Muchas veces es injusto quien no hace nada, no solo quien hace algo.1
+No presumas de un mérito que no es tuyo.0
+Nada es grande si no es también sereno.3
+A nadie le ocurre nada que no esté hecho para soportar.1
+A ti te parece poco todo lo que tienes. A mí me parece mucho.0
+Si haces algo bueno con esfuerzo, el esfuerzo pasa y lo bueno queda.2
+No envidies a los que están arriba: lo que parece altura es precipicio.3
+Si no está bien, no lo hagas. Si no es verdad, no lo digas.1
+Toma mi cuerpo, mis bienes, mi fama. Lo demás no puedes tomarlo.0
+Practica incluso lo que das por imposible.1
+También sobre los indignos sale el sol.3
+Qué parte tan pequeña del tiempo infinito se nos da a cada uno.1
+En la prosperidad es fácil encontrar un amigo. En la adversidad, lo más difícil.0
+Vuelve siempre a los autores probados.3
+Nadie pierde otra vida que la que vive ahora.1
+Dios está cerca de ti, contigo, dentro de ti.3
+Si quieres leer bien, lee. Si quieres escribir bien, escribe.0
+No te abrumes pensando en toda tu vida a la vez.1
+Todo es ajeno, Lucilio. Solo el tiempo es nuestro.3
+No admires tu ropa y no te enfadarás con el ladrón.0
+Sé como la roca contra la que rompen las olas: firme, y el mar se calma a su alrededor.1
+Es grande quien usa el barro como plata. Y no menos quien usa la plata como barro.3
+Si alguien se equivoca, corrígele con amabilidad y muéstrale su error.1
+Si te has acostumbrado a vivir con poco, no presumas de ello.0
+¿Quieres que te elogie quien se maldice a sí mismo tres veces por hora?1
+Somos tacaños con el dinero y derrochamos lo único en que es noble ser avaro: el tiempo.3
+El bien se logra poco a poco, y no es poca cosa.4
+Que nadie crea que lo quieren si él no quiere a nadie.0
+La lámpara brilla hasta apagarse. ¿Se apagará antes en ti la verdad?1
+Casi todo lo que te enfada se puede convertir en broma.3
+Disfruta la buena suerte mientras dura, como la fruta de otoño.0
+No actúes como si fueras a vivir diez mil años.1
+El defecto que criticas en otro lo encontrarás en tu propio pecho.3
+Muy pronto serás ceniza, y un nombre, o ni siquiera un nombre.1
+Castiga tus deseos para que no te castiguen ellos.0
+Vivir feliz es vivir según la naturaleza.3
+Ten tus principios a mano, como el médico sus instrumentos.1
+Solo tienes que ser alguien en lo que depende de ti.0
+Cada uno vale lo que valen las cosas que persigue.1
+Como se habla, así se vive.3
+A los necios los cura el tiempo; a los sensatos, la razón.0
+No veas las cosas como las ve quien te ofende. Míralas como son.1
+La filosofía enseña a hacer, no a decir.3
+Nadie se cansa de que le ayuden. No te canses tú de ayudar.1
+A cada idea que te hiera, dile: solo eres una apariencia.0
+Al hombre bueno le alegra que le aconsejen.3
+Lo que no daña a la ciudad tampoco daña al ciudadano.1
+Cuando buscas lo que no es tuyo, pierdes lo que sí lo es.0
+El sabio no vive de esperanzas ni de miedos.3
+Una mente libre de pasiones es una fortaleza.1
+Has de ser un solo hombre, bueno o malo.0
+Lo bello es bello por sí mismo. El elogio no lo hace mejor.1
+Nadie puede vivir feliz sin dedicarse a la sabiduría.3
+Recógete en ti. A la razón le basta con obrar bien para estar en calma.1
+Ante un placer, compara el rato que dura con el tiempo que te arrepentirás.0
+Es feliz quien está contento con lo que tiene, sea lo que sea.3
+Cumple con frío o con calor, cansado o descansado, criticado o aplaudido.1
+Ya no eres un muchacho. Eres un hombre hecho.0
+Todo supera con mucho a sus comienzos. Mira la semilla.3
+Deja la falta ajena donde se cometió.1
+Debes cambiar de alma, no de cielo.3
+Enseña con tu ejemplo qué clase de hombres hace la filosofía.0
+Hoy he echado fuera todo lo que me agobiaba. No estaba fuera: estaba dentro.1
+Muchas veces morimos por miedo a morir.3
+Estate dispuesto a cambiar de opinión si alguien te corrige con razón.1
+«Soy más rico que tú, luego soy mejor que tú» no es un razonamiento.0
+Quita también los pensamientos innecesarios y se irán los actos que sobran.1
+Nunca estará bien quien sufre al ver a otro mejor que él.3
+Antes de actuar, recuerda de qué clase de acto se trata.0
+Cuántos de los que llegaron conmigo al mundo ya se han ido.1
+Lo necesario está a mano. Sudamos por lo que sobra.3
+Puedes ser invencible si no entras en combates que no dependen de ti.0
+Habla con claridad y con respeto, seas ante quien seas.1
+No es que tengamos poco tiempo, es que perdemos mucho.3
+Si me demuestran que me equivoco, cambiaré con gusto. Busco la verdad.1
+Si no quieres ser iracundo, no alimentes la costumbre. Cuenta los días sin ira.0
+Invulnerable no es lo que no recibe golpes, sino lo que no se hiere.3
+¿Has hecho un bien y quieres que te paguen? Como si el ojo cobrara por ver.1
+¿Cuánto más vas a esperar para exigirte lo mejor?0
+Quédate con lo que ves. No le añadas nada.1
+Pregúntate cada noche: ¿qué defecto has curado hoy?3
+¿Quieres un higo? Dale tiempo: que florezca, dé fruto y madure.0
+Qué fácil es apartar un pensamiento que molesta y quedarse en calma.1
+Eres grande. ¿Cómo lo sabré, si la Fortuna no te deja demostrarlo?3
+Qué ridículo es quien se sorprende de lo que pasa en la vida.1
+Que la muerte me encuentre mejorando algo mío.0
+La virtud no se aprende solo con palabras: también con ejercicio.2
+El ocio sin estudio es una muerte, la tumba de un hombre vivo.3
+Cambiar de opinión y seguir a quien te corrige también es ser libre.1
+No te importe lo que digan de ti: eso ya no es cosa tuya.0
+Ningún mal puede ocurrirle a un hombre bueno.3
+¿Me desprecian? Allá ellos. Yo cuidaré de no hacer nada despreciable.1
+Empieza por lo pequeño. ¿Se derrama el aceite? Es el precio de la calma.0
+Todo lo que buscas dando rodeos puedes tenerlo ya, si no te lo niegas.1
+Largo es el camino de los preceptos; breve, el de los ejemplos.3
+Es propio del hombre querer también a quienes tropiezan.1
+No nos turban las cosas, sino lo que pensamos de ellas.0
+El mayor poder es mandar sobre uno mismo.3
+Las personas existen unas para otras. Enséñales o sopórtalas.1
+Elige la mejor vida: la costumbre la hará agradable.0
+Ningún viento es bueno para quien no sabe a qué puerto va.3
+Despierta y vuelve en ti: era un sueño lo que te inquietaba.1
+En cada acto mira lo que va antes y lo que viene después. Y entonces empieza.0
+No es pobre quien tiene poco, sino quien desea más.3
+Quien ha visto el presente lo ha visto todo.1
+La vida es como una obra de teatro: no importa cuánto dura, sino lo bien que se representa.3
+Adáptate a lo que te ha tocado. Y a quienes te han tocado, quiérelos de verdad.1
+Si quieres ser bueno, empieza por creer que eres malo.0
+Cuando te moleste la falta de otro, mira en qué te pareces a él.1
+Qué locura castigarse por ser desgraciado y aumentar los propios males.3
+Si hablan mal de ti, responde: es que no conocía mis otros defectos.0
+Acostúmbrate a pensar solo lo que podrías decir en voz alta.1
+No soy sabio. Me basta con quitarme cada día algún defecto.3
+Examina si quieres ser rico o ser feliz.0
+No te avergüences de que te ayuden.1
+Vayas donde vayas, lo mejor de ti va contigo.3
+¿En qué estoy usando ahora mi alma? Pregúntatelo siempre.1
+¿Quién es rico? El que tiene bastante.0
+Nos amamos más que a nadie, y aun así valoramos más la opinión ajena que la nuestra.1
+No ha vivido mucho quien tiene canas. Solo ha durado mucho.3
+Primero di quién quieres ser. Después, haz lo que tengas que hacer.0
+Construye tu vida acto a acto.1
+No seas desgraciado antes de tiempo.3
+Las cosas son indiferentes. El uso que hacemos de ellas, no.0
+Si algo te cuesta, no creas que es imposible para el hombre.1
+Tus días serán siempre pocos si los cuentas.3
+Mejor tropezar con los pies que con la lengua.4
+Haz cada cosa como si fuera la última de tu vida.1
+¿Bebe mucho? No digas que bebe mal. Di que bebe mucho.0
+Los demás vicios empujan. La ira despeña.3
+Quita el «me han hecho daño» y el daño desaparece.1
+Para perderlo todo basta un pequeño descuido.0
+Quien da pensando en lo que recibirá merece que le engañen.3
+La buena suerte te la das tú: buen ánimo, buenos impulsos, buenos actos.1
+Recuerda qué es tuyo y qué es ajeno, y nada te perturbará.0
+Otro pide no perder lo que ama. Tú pide no tener miedo de perderlo.1
+No es grande la mente a la que altera una ofensa.3
+Para vivir feliz hace falta muy poco.1
+Te equivocarás menos al juzgar cuanto menos te equivoques al vivir.0
+Reclama tu tiempo. Recoge y guarda el que se te escapaba.3
+Piensa que ya has muerto, y vive lo que te queda como un añadido.1
+Cuando decidas que algo hay que hacerlo, no te escondas para hacerlo.0
+Cada mal es tan grande como lo creemos. El remedio está en nuestra mano.3
+Cuando te cueste levantarte, piensa: me levanto a hacer el trabajo de un hombre.1
+El cuerpo, de paso. Toda la atención, para la mente.0
+Ningún bien se disfruta sin compañía.3
+Si caes, vuelve a empezar.1
+Lo que puede pasarle a uno puede pasarle a cualquiera.3
+Si depende de ti, ¿por qué lo haces? Si depende de otro, ¿a quién culpas?1
+No se llega a campeón olímpico sin sudor.0
+Recibe cada cosa por lo que vale: ese poder te lo ha dado la naturaleza.1
+El mayor remedio contra la ira es esperar.3
+Si aspiras a cosas tan grandes, no basta un esfuerzo moderado.0
+Ni el futuro ni el pasado te pesan. Solo el presente, y es muy poco.1
+Mientras aplazamos, la vida pasa.3
+Cada cosa tiene dos asas: por una se puede llevar y por la otra no.0
+La amabilidad es invencible si es sincera.1
+El más ingrato de todos es quien olvida.3
+No es una desgracia que te ocurra. Es una suerte poder llevarlo con nobleza.1
+Sé valiente con lo que no depende de ti y prudente con lo que sí.0
+La rama cortada de la rama vecina está cortada del árbol entero.1
+Todo lo humano es breve y ocupa muy poco del tiempo infinito.3
+No entregas tu cuerpo a cualquiera. ¿Por qué entregas tu mente a quien te insulta?0
+Mira dentro de las cosas. Que no se te escape lo que valen.1
+Retírate en ti mismo cuanto puedas. Ve con quienes te hagan mejor.3
+Nadie te estorba en tus buenos actos salvo tú mismo.0
+Si haces algo vergonzoso por placer, el placer pasa y la vergüenza queda.2
+Haz lo que tienes delante con seriedad, vigor y calma.1
+Si no agradeces ahora, no agradecerás nunca.3
+Ante cada acto pregúntate: ¿me arrepentiré de esto?1
+Mejor vivir con poco y sin miedo que en la abundancia y con angustia.0
+La mente necesita descanso: después se levanta mejor y más fuerte.3
+Un fuego vivo hace suyo todo lo que le echan, y con ello sube más alto.1
+Es imposible empezar a aprender lo que uno cree que ya sabe.0
+Deja de divagar. Si te importas, ayúdate mientras puedas.1
+Mientras estemos entre personas, seamos humanos.3
+No dejamos una tarea solo porque no podamos ser los mejores en ella.0
+Hay que darse prisa: la lucidez se va antes que la vida.1
+Lo bueno no es vivir, sino vivir bien.3
+¿Vale menos la esmeralda si nadie la elogia?1
+Encadenarás mi pierna. Mi voluntad, ni Zeus puede vencerla.0
+Sin adversario, el valor se marchita.3
+Ama solo lo que te ocurre y lo que está tejido para ti.1
+Mira qué das y qué recibes a cambio. No vendas barata tu calma.0
+Las cosas son difíciles porque no nos atrevemos.3
+Ante cada cosa que haces, pregúntate si la muerte es terrible por quitártela.1
+Ten cada día la muerte ante los ojos y no desearás nada en exceso.0
+La mala suerte solo aplasta a quien se dejó engañar por la buena.3
+¿Alguien te falta? Allá él. Su carácter es suyo.1
+Tu deseo es insaciable. El mío está satisfecho.0
+Lo que te ocurre estaba preparado para ti desde siempre.1
+No te canses. Cumple y haz lo propio de un hombre bueno.3
+Cada uno vive solo este instante. Lo demás ya pasó o es incierto.1
+Muéstrame a alguien que no sea esclavo de algo.3
+Cuando cierres la puerta y apagues la luz, no digas que estás solo.0
+¿He hecho algo por los demás? Entonces ya he ganado.1
+La virtud tiene que subir muy alto. No esperes un camino seguro.3
+Arranca de ti dos cosas: la soberbia y la desconfianza.0
+También divaga quien se agota trabajando sin una meta.1
+Gran parte de la bondad es querer ser bueno.3
+Hoy te cruzarás con gente ingrata y soberbia. Ninguna puede hacerte daño.1
+El ignorante culpa a otros; quien empieza a aprender, a sí mismo; quien sabe, a nadie.0
+Quizá no tengas tiempo de leer, pero sí de frenar tu soberbia.1
+No nos sobra vida para desperdiciarla.3
+El filósofo espera todo beneficio y todo daño de sí mismo.0
+Quien comete una falta la comete contra sí mismo.1
+Es gran cosa ser siempre un solo hombre.3
+El combate es ahora. Un solo día decide si avanzas o retrocedes.0
+Vete en paz, porque también está en paz quien te despide.1
+Piensa mucho si vas a aceptar a un amigo. Después, confía del todo.3
+¿Temes el cambio? ¿Y qué puede ocurrir sin él?1
+Lo que evitas sufrir, no se lo hagas sufrir a otros.0
+Quien está en todas partes no está en ninguna.3
+Corre siempre por el camino corto: el de la naturaleza.1
+Espera un poco, apariencia. Déjame ver quién eres.0
+Donde se puede vivir, se puede vivir bien.1
+¿Miras los granos ajenos y estás cubierto de llagas?3
+Fija un modo de ser y mantenlo, a solas y con los demás.0
+Haz el bien como la vid da uvas: sin pedir nada más.1
+La mente aguanta los males para los que se ha preparado.3
+El alma se tiñe del color de sus pensamientos.1
+Llevas un dios contigo y no lo sabes.0
+La ira es una locura breve.3
+Puedes no opinar sobre esto y quedarte tranquilo.1
+Nada es más pequeño que el amor al placer, al dinero y a la soberbia.0
+No recibimos una vida corta: la hacemos corta.3
+De nada andamos tan escasos como de tiempo.4
+Sencilla y modesta es la tarea de la filosofía.1
+Es libre quien vive como quiere. Y nadie que obra mal vive como quiere.0
+Admira a quien intenta cosas grandes, aunque caiga.3
+No tengas por útil nada que te obligue a faltar a tu palabra.1
+Un barco no depende de una sola ancla, ni la vida de una sola esperanza.0
+Quien es sincero no necesita anunciarlo: se le ve en los ojos.1
+El destino guía a quien lo acepta y arrastra a quien se resiste.3
+No seas descuidado al actuar, ni confuso al hablar, ni errante al pensar.1
+No digas que eres filósofo. Que se vea en lo que haces.0
+El mayor estorbo de la vida es la espera: depende del mañana y pierde el hoy.3
+Cuidado con convertirte en un césar.1
+Al acostarte, di con alegría: he vivido.3
+Nada grande se crea de repente.0
+El tiempo es un río. Apenas aparece una cosa, ya se la ha llevado.1
+Que todo esfuerzo tenga un motivo y un destino.3
+Yo hago mi deber. Lo demás no me distrae.1
+Todo lugar es seguro para quien vive con justicia.0
+No sueñes con lo que te falta. Piensa cuánto echarías de menos lo que tienes.1
+Date prisa en vivir y piensa que cada día es una vida.3
+Callar es más seguro que hablar.0
+El dominio de uno mismo empieza en la mesa.2
+Que nadie pueda decir con verdad que no eres sencillo y bueno.1
+Libros, los que necesites. Ninguno para aparentar.3
+Entrénate para ti. Bebe tu agua fría y no se lo cuentes a nadie.0
+La alegría del hombre es hacer lo propio del hombre.1
+Una cosa es aflojar y otra soltar.3
+Lo que se interpone en el camino se convierte en camino.1
+Si quieres, eres libre. Si quieres, no culparás a nadie.0
+Del favor que haces, calla. Del que recibes, habla.3
+El arte de vivir se parece más a la lucha que a la danza.1
+Al andar cuidas de no pisar un clavo. Cuida igual de no dañar tu razón.0
+Cuando te ofenda un descarado, pregúntate si puede haber un mundo sin ellos.1
+Aprender a vivir lleva toda la vida.3
+Huye de la amistad de los malos y de la enemistad de los buenos.0
+No te duele esa cosa, sino tu juicio sobre ella. Y puedes borrarlo ahora.1
+Vivir es luchar.3
+Lo que no te hace peor a ti tampoco hace peor tu vida.1
+¿Es posible no fallar nunca? No. Pero sí esforzarse siempre en no fallar.0
+Nada es tan amargo que una mente serena no le encuentre consuelo.3
+Has hecho un bien y otro lo ha recibido. ¿Qué más buscas?1
+Cada costumbre se mantiene y crece con sus propios actos.0
+Vive para otro si quieres vivir para ti.3
+El ojo sano debe ver todo lo visible, y no pedir solo lo verde.1
+Si te vuelves hacia fuera por agradar a alguien, has perdido tu camino.0
+La vida es breve. Su único fruto es un buen carácter y actos útiles a los demás.1
+Las desgracias aprietan más a quien no las conoce.3
+Cuánto tiempo gana quien no mira lo que el vecino dice, hace o piensa.1
+Unas cosas dependen de nosotros y otras no.0
+Aprende a alegrarte. La verdadera alegría es cosa seria.3
+Que ningún acto tuyo sea sin propósito.1
+Elige al amigo y al médico por útiles, no por agradables.0
+Deja pasar un tiempo: el tiempo descubre la verdad.3
+Hay que estar derecho, no que te pongan derecho.1
+La vida de cada uno es una campaña, larga y variada.0
+Sabiduría es querer siempre lo mismo y rechazar siempre lo mismo.3
+Consérvate sencillo, bueno, serio y justo.1
+¿Quieres no enfadarte? No seas curioso.3
+Encadena una buena acción con otra, sin dejar hueco entre ellas.1
+Quien habla mal de ti cree que hace lo correcto.0
+¿Has nacido para quedarte caliente bajo las mantas?1
+Sufrimos más en la imaginación que en la realidad.3
+Primero, saber quién eres. Después, arréglate según eso.0
+Nos hace más daño la ira que aquello que la provoca.1
+La vida es larga si sabes usarla.3
+En la desgracia, llama a la razón como a un buen médico.0
+Te lo mereces: prefieres ser bueno mañana a serlo hoy.1
+El luchador derribado tres veces pierde la palma, pero no la entrega.3
+Tu bien y tu mal no están en lo que sientes, sino en lo que haces.1
+Pórtate en la vida como en un banquete: toma con educación lo que te llega.0
+Morimos cada día.3
+Nadie te impedirá vivir según tu naturaleza.1
+La medida de lo que necesitas es tu cuerpo, como el pie es la del zapato.0
+Cuando quieras alegrarte, piensa en las virtudes de quienes viven contigo.1
+Mientras vivas, sigue aprendiendo a vivir.3
+¿Aún no ha llegado? No alargues el deseo. Espera a tenerlo delante.0
+Tu tiempo tiene un límite. Si no lo usas para despejarte, se irá y no volverá.1
+Las personas aprenden mientras enseñan.3
+¿El pepino amarga? Tíralo. ¿Hay zarzas en el camino? Rodéalas. Con eso basta.1
+Empezar a filosofar es darse cuenta de la propia debilidad.0
+Por dentro, todo distinto. Por fuera, como los demás.3
+No discutas más sobre cómo ser un hombre bueno. Sé uno.1
+Si quieres ser libre, no desees ni evites nada que dependa de otros.0
+A veces la ira viene a nosotros. Más veces vamos nosotros a ella.3
+Nada es nuevo. Todo es conocido y breve.1
+Solo tú sabes por cuánto te vendes.0
+El vanidoso pone su bien en lo que hacen otros; el sensato, en lo que hace él.1
+El fuego pone a prueba el oro; la adversidad, a los fuertes.3
+Mira de frente tu tarea y recuerda que has de ser un hombre bueno.1
+Tengo que morir. ¿También tengo que morir quejándome?0
+Cuánto tiempo bueno gastas en una cosa mala.3
+Todo dura un día: el que recuerda y lo recordado.1
+Ante cada cosa que te pase, busca qué fuerza tienes para usarla.0
+La Fortuna solo quita lo que ha dado. Y la virtud no la da ella.3
+La mejor venganza es no parecerte a quien te hizo daño.1
+Quien te irrita no es el otro, sino tu juicio sobre él.0
+Ningún árbol es firme ni fuerte si no lo azota el viento a menudo.3
+No es de hombres enfurecerse. La calma es más fuerte.1`.split('\n').map(x=>[x.slice(0,-1),QA[x.slice(-1)]]);
 const SEED=JSON.parse(atob('eyJwIjpbWyJNZWRpdGFyIiwibWluZCIsIjA3OjMwIiwxLCJ0cmVzIHJlc3BpcmFjaW9uZXMiLCJBbCBtZW5vcyAxMCBtaW51dG9zIGFsIGRcdTAwZWRhIl0sWyJCaWJsaWEiLCJjcm9zcyIsIjA4OjAwIiwxLCJ1biB2ZXJzXHUwMGVkY3VsbyIsIkxlZXIgdW4gdmVyc1x1MDBlZGN1bG8gYWwgZFx1MDBlZGEiXSxbIkNhbWluYXIiLCJydW4iLCIxOTowMCIsMSwiMTAgbWludXRvcyIsIkhhY2VyIDEwLjAwMCBwYXNvcyJdLFsiTWFjcm9zIiwiZm9vZCIsIjIxOjE1IiwxLCJsbGVnYXIgYSBsYSBwcm90ZVx1MDBlZG5hIiwiQ29tZXIgc2FubyBwYXJhIGN1bXBsaXIgbWlzIG9iamV0aXZvcyJdLFsiRGV0b3giLCJwaG9uZSIsIjIxOjQ1IiwxLCIiLCJNZW5vcyBkZSAzMCBtaW51dG9zIGRlIHJlZGVzIl0sWyJDb25zY2llbnRlIiwiZ2xhc3MiLCIyMjowMCIsMSwiIiwiTm8gdG9tYXIgYWxjb2hvbCJdLFsiSm91cm5hbGluZyIsInBlbiIsIjIyOjE1IiwxLCJ1bmEgZnJhc2UiLCJBbm90YXIgbWlzIHBlbnNhbWllbnRvcyJdXSwicyI6eyJzdGFydCI6IjIwMjctMDEtMDEiLCJyZXN0VG8iOiIyMDI3LTAxLTEwIn19')),PRE=SEED.p;
 function vEmpty(){return `<section class="hero dk" style="margin-top:8px"><p class="stake">Un año, un día cada vez</p><span class="huge">365</span><p class="nx" style="font-size:24px;min-height:0">¿Qué vas a cumplir cada día?</p></section>
  <div class="pick">${PRE.map((p,i)=>`<button data-a="pick" data-i="${i}" aria-pressed="${S.pick.includes(i)}">${p[0]}</button>`).join('')}<button data-a="new" aria-label="Crear otro hábito">${I('plus',20)}</button></div>
@@ -411,19 +812,19 @@ const hello=()=>{const h=new Date().getHours();return h<5||h>=21?'Buenas noches'
 const monday=k=>add(k,-dow(k)),monT=m=>(x=>x[0].toUpperCase()+x.slice(1))(dt(m+'-01').toLocaleDateString('es',{month:'long',year:'numeric'})),pctOf=x=>{const s=x>today()?null:status(x);return[s,s===1?'y':s?'p':s===0&&x<today()?'n':'',s&&s<1?`style="--h:${Math.round(s*100)}%"`:'',s===1?', completo':s===null?'':', '+Math.round(s*100)+'%']};
 function week(k){const t=today(),m=S.wk||monday(k),e=add(m,6),a=monT(m.slice(0,7)),z=monT(e.slice(0,7));return `<section class="wkc"><div class="wk"><button data-a="cal" data-i="${(k>=m&&k<=e?k:e).slice(0,7)}" aria-label="Abrir el calendario, ${a===z?a:a+' y '+z}">${[...new Set([a,z])].map(x=>x.slice(0,3).toUpperCase()).join(' - ')}${e.slice(0,4)===t.slice(0,4)||m.slice(0,4)===t.slice(0,4)?'':' '+e.slice(0,4)}${I('right',16)}</button><span><button class="round" data-a="wk" data-i="-7" aria-label="Semana anterior" ${m<=monday(LO())?'disabled':''}>${I('left',20)}</button><button class="round" data-a="wk" data-i="7" aria-label="Semana siguiente" ${m>=monday(HI())?'disabled':''}>${I('right',20)}</button></span></div><div class="week">${DN.map((n,i)=>{const x=add(m,i),[,c,st,l]=pctOf(x);return`<button data-a="goDay" data-k="${x}" class="${c} ${x===k?'t':''} ${x===t?'now':''}" ${st} aria-pressed="${x===k}" aria-label="${DL[i]}, ${long(x)}${l}">${n}<b>${+x.slice(8)}</b></button>`}).join('')}</div></section>`}
 /* un día cualquiera: qué se cumplió, qué no, cómo estabas y qué escribiste */
-function vDay(x){const t=today(),l=D().habits.filter(h=>due(h,x)).sort((a,b)=>(at(a,x)||'99')<(at(b,x)||'99')?-1:1),y=l.filter(h=>ok(h,x)),n=l.filter(h=>!ok(h,x)),fut=x>t,ed=x===add(t,-1),Q=QT[(diff('2026-12-27',x)+QT.length*999)%QT.length],es=[...onDay(x),...(note(x)?[{k:'pm',d:x,t:'24',n:note(x),q:ask(x)}]:[])].sort((a,b)=>a.t<b.t?1:-1),w=dt(x).toLocaleDateString('es',{weekday:'long'});
+function vDay(x){const t=today(),l=D().habits.filter(h=>due(h,x)).sort((a,b)=>(at(a,x)||'99')<(at(b,x)||'99')?-1:1),y=l.filter(h=>ok(h,x)),n=l.filter(h=>!ok(h,x)),fut=x>t,ed=x===add(t,-1),Q=ofDay(x),es=[...onDay(x),...(note(x)?[{k:'pm',d:x,t:'24',n:note(x),q:ask(x)}]:[])].sort((a,b)=>a.t<b.t?1:-1),w=dt(x).toLocaleDateString('es',{weekday:'long'});
  const row=h=>{const d=ok(h,x),g=rule(h,x).goal,c=cnt(h,x);return`<div class="card past ${d?'':'no'}"><button class="open" data-a="detail" data-id="${esc(h.id)}" data-i="${x.slice(0,7)}">${ico(h.icon)}<span class="nm">${esc(h.name)}${h.spec?`<span class="sub spec">${esc(h.spec)}</span>`:''}</span>${!fut&&g>1?`<span class="tm">${c}/${g}</span>`:''}</button>${fut?'<span class="gap"></span>':ed?`<button class="tick" data-a="markD" data-id="${esc(h.id)}" aria-pressed="${d}" aria-label="${d?'Desmarcar':'Marcar'} ${esc(h.name)}"><i></i></button>`:`<span class="tick" role="img" aria-label="${d?'Cumplido':'Sin cumplir'}"><i></i></span>`}</div>`};
- return (demo?'<div class="demo"><span>Ejemplo</span><button data-a="demoOff">Salir</button></div>':'')+`<div class="top" style="margin-bottom:2px"><h1>${w[0].toUpperCase()+w.slice(1)}.</h1><button class="pill dk" data-a="goDay" data-k="${t}">Hoy</button></div><p class="dt">${short3(x)}${x.slice(0,4)===t.slice(0,4)?'':' de '+x.slice(0,4)} <span class="mode">Modo ${resting(x)?'Descanso':'Trabajo'}</span></p><button class="quote dk" data-a="quote" aria-label="Ver citas"><small>Una frase estoica</small>${Q[0]}<span>${Q[1]}</span></button>${week(x)}
+ return (demo?'<div class="demo"><span>Ejemplo</span><button data-a="demoOff">Salir</button></div>':'')+`<div class="top" style="margin-bottom:2px"><h1>${w[0].toUpperCase()+w.slice(1)}.</h1><button class="pill dk" data-a="goDay" data-k="${t}">Hoy</button></div><p class="dt">${short3(x)}${x.slice(0,4)===t.slice(0,4)?'':' de '+x.slice(0,4)} <span class="mode">Modo ${resting(x)?'Descanso':'Trabajo'}</span></p><button class="quote dk" data-a="quote" aria-label="Ver citas">${Q[0]}<span>${Q[1]}</span></button>${week(x)}
  <section class="hero dk day"><p class="stake ${!fut&&l.length&&!n.length?'ok':''}">${!l.length?fut?'Sin hábitos ese día':x<start()?'Aún no habías empezado':'Ese día no tocaba nada':fut?'Aún por llegar':!n.length?'Día cumplido':x===add(t,-1)?'Ayer cumpliste':'Cumpliste'}</p>${l.length?`<p class="nx">${fut?pl(l.length,'hábito','hábitos'):y.length+' de '+l.length}</p>${fut?'':`<div class="prog"><i style="width:${y.length/l.length*100}%"></i></div>`}`:''}</section>
  ${fut?l.length?`<h2>Lo que toca</h2><div class="grp">${l.map(row).join('')}</div>`:'':(y.length?`<h2>Cumplidos</h2><div class="grp">${y.map(row).join('')}</div>`:'')+(n.length?`<h2>Sin cumplir</h2><div class="grp">${n.map(row).join('')}</div>`:'')+(ed&&n.length?'<p class="note" style="margin-top:12px">Si ayer se te olvidó marcar algo, aún puedes.</p>':'')}${es.length?`<h2>Lo que anotaste</h2>${es.map(said1).join('')}`:''}`}
 const FIRE='<svg class="fire" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12.600 1.500c.6 4.300 6.900 7 6.900 13.300a7.500 7.500 0 0 1-15 0c0-3 1.500-5.200 3.200-7 .3 1.600 1 2.700 2 3.300C9.400 7.500 10.400 4 12.600 1.500zM12 20.500a3.200 3.200 0 0 0 3.200-3.200c0-2-1.700-3-3-4.800-1.300 1.700-3.400 2.800-3.400 4.800A3.200 3.200 0 0 0 12 20.500z"/></svg>';
 function vHoy(){if(S.day&&S.day!==today())return vDay(S.day);const k=today(),l=habits().filter(h=>due(h,k)),pend=l.filter(h=>!ok(h,k)),done=l.filter(h=>ok(h,k));
- const{cur,cracked}=all(),pre=diff(k,start()),left=1440-nowMin(),next=goalOf(cur),tot=cur||pre>0?0:kept(),h=pend[0],miss=lack(k),hot=cur&&miss&&left<300,Q=ofDay();
+ const{cur,cracked}=all(),pre=diff(k,start()),left=1440-nowMin(),next=goalOf(cur),tot=cur||pre>0?0:kept(),h=pend[0],miss=lack(k),hot=cur&&miss&&left<300,Q=ofDay(k);
  const T=h&&at(h),soon=T&&mins(T)>nowMin(),c=h?cnt(h,k):0,g=h?rule(h,k).goal:1;
  const say=pre>0?(pre===1?'Falta 1 día':`Faltan ${pre} días`)+' para el '+long(start()):next?'Siguiente marca, '+next:'';
  const body=!l.length?`<p class="stake">Hoy no toca nada</p><p class="nx">Hoy descansas</p>`:!h?`<p class="stake ok">Día cumplido</p><button class="huge" data-a="how" aria-label="${dias(cur)}. La regla">${cur}</button><p class="stake">${cur===1?'día':'días'} seguidos</p>`.replace('día seguidos','día seguido')
   :`<p class="stake ${hot?'hot':''}">${hot?`Te quedan ${dur(left)}`:cracked&&miss?'Ayer perdiste la racha':soon?'Lo siguiente':'Ahora toca'}</p><button class="nx" data-a="detail" data-id="${esc(h.id)}">${esc(h.name)}${h.spec?`<span class="sub spec">${esc(h.spec)}</span>`:''}${h.min&&(nowMin()>=1200||cracked)?`<span class="sub">o ${esc(h.min)}</span>`:''}</button>${art(h.icon)}<button class="btn go1" data-a="tick" data-id="${esc(h.id)}">${g>1?`${c+1} de ${g}`:'Hecho'}</button>${h.icon==='mind'?'<button class="btn go2" data-a="calm" data-i="med">Empezar</button>':''}`;
- return (demo?'<div class="demo"><span>Ejemplo</span><button data-a="demoOff">Salir</button></div>':window.rare?rare.banner():'')+`<div class="top" style="margin-bottom:2px"><h1>${hello()}.</h1><button class="pill dk ${hot?'risk':''}" data-a="how" aria-label="Racha, ${dias(cur)}. La regla">${FIRE}<span id="num">${cur}</span></button></div><p class="dt">${short3(k)} <span class="mode">Modo ${resting(k)?'Descanso':'Trabajo'}</span></p><button class="quote dk" data-a="quote" aria-label="Ver citas"><small>Una frase estoica</small>${Q[0]}<span>${Q[1]}</span></button>${week(k)}${l.length?pair(k):''}
+ return (demo?'<div class="demo"><span>Ejemplo</span><button data-a="demoOff">Salir</button></div>':window.rare?rare.banner():'')+`<div class="top" style="margin-bottom:2px"><h1>${hello()}.</h1><button class="pill dk ${hot?'risk':''}" data-a="how" aria-label="Racha, ${dias(cur)}. La regla">${FIRE}<span id="num">${cur}</span></button></div><p class="dt">${short3(k)} <span class="mode">Modo ${resting(k)?'Descanso':'Trabajo'}</span></p><button class="quote dk" data-a="quote" aria-label="Ver citas">${Q[0]}<span>${Q[1]}</span></button>${week(k)}${l.length?pair(k):''}
  <section class="hero dk">${body}<div class="prog"><i id="day"></i></div><div class="foot"><span>${l.length?`${done.length} de ${l.length} hoy`:''}</span><span>${l.length&&miss&&pre<=0?(miss===1?'Falta 1':`Faltan ${miss}`)+' para la racha':tot?`Llevas ${pl(tot,'día cumplido','días cumplidos')}`:say}</span></div></section>
  ${moodRow(k)}${l.length?`<h2>Tu día</h2><div class="grp">${[...pend,...done].map(card).join('')}</div>`:''}`}
 /* ánimo de un toque */
@@ -572,7 +973,6 @@ function futT(s){const a=cents(s.a),m=cents(s.q),V=grow(a,m,s.r,s.n),T=Math.roun
 const months=()=>{const now=today().slice(0,7),a=[];let m=[D().money.plans[0].from,...Object.keys(D().months)].sort()[0];for(;m<=now;m=addM(m,1))a.unshift(m);return a};
 function render(){lux();if(S.tab!=='dinero'){S.see=S.cash=false;S.gate=S.want=null}
  if(!ready&&!demo){if(loadErr)$('#load').textContent=loadErr;return}
- if(ready&&!S.in){S.in=1;enter()}
  const op=main.dataset.v==='dinero'?plot:null;
  const y=main.dataset.v===S.tab?main.scrollTop:0,fa=document.activeElement?.dataset||{},has=D().habits.length;main.dataset.v=S.tab;
  main.innerHTML=!has?vEmpty():S.tab==='hoy'?vHoy():S.tab==='progreso'?vProg():S.tab==='diario'?vDiario():shut()?vGate():vCash();main.scrollTop=y;
@@ -775,7 +1175,7 @@ dlg.addEventListener('change',e=>{if(e.target.id==='f-start'&&e.target.value){D(
 const keep=()=>window.claude?.hot?.snapshot(()=>({S,demo:!!demo}));
 /* reloj: cambia de día solo y avisa mientras está abierta */
 let lastM=nowMin();const tickClock=()=>{const m=nowMin();if(m===lastM)return;if(ready||demo){for(const h of habits())if(at(h)&&due(h,today())&&!ok(h,today())&&mins(at(h))>lastM&&mins(at(h))<=m)toast('Ahora toca: '+h.name);render()}lastM=m};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;if(lk())gateShut();else if(S.see){S.see=false;render()}});lux();setInterval(lux,20000);document.addEventListener('visibilitychange',lux);addEventListener('pageshow',lux);setInterval(tickClock,10000);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{if(ready&&S.in&&!S.sheet){enter();if(S.tab==='hoy')render()}tickClock()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;if(lk())gateShut();else if(S.see){S.see=false;render()}});lux();setInterval(lux,20000);document.addEventListener('visibilitychange',lux);addEventListener('pageshow',lux);setInterval(tickClock,10000);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush();else{if(ready&&!S.sheet&&S.tab==='hoy')render();tickClock()}});
 const go=d=>{if(d?.S){Object.assign(S,d.S);if(d.demo)demo=makeDemo();if(demo){render();sheet()}else{const w=setInterval(()=>{if(ready){clearInterval(w);render();sheet()}},100)}}};
 if(window.claude?.hot?.ready)claude.hot.ready(go);else go(window.claude?.hot?.data);
 boot()
