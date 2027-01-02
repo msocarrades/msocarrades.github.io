@@ -1,2 +1,8 @@
-Sonidos de la naturaleza y cuenco: grabaciones de terceros incluidas en github.com/remvze/moodist,
-bajo CC0 o Pixabay Content License. Recortadas, mezcladas y niveladas para Focus.
+Grabaciones usadas en Focus. Recortadas, filtradas, mezcladas y niveladas.
+bosque: pájaros de kvgarlic (freesound.org/people/kvgarlic/sounds/156826), CC0; hojas de github.com/remvze/moodist, CC0 o Pixabay Content License.
+lluvia: alex36917 (freesound.org/people/alex36917/sounds/524605), CC BY; edición de Porrumentzio.
+mar: Luftrum (freesound.org/people/Luftrum/sounds/48412), CC BY; edición de Porrumentzio.
+agua: gluckose (freesound.org/people/gluckose/sounds/333987), CC0.
+fuego: github.com/remvze/moodist, CC0 o Pixabay Content License; chimenea de ezwa (soundbible.com/1543), dominio público.
+viento y campana: github.com/remvze/moodist, CC0 o Pixabay Content License.
+CC BY: https://creativecommons.org/licenses/by/4.0/
